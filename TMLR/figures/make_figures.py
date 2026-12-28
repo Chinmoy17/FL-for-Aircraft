@@ -10,6 +10,7 @@ Canvas width 1400 px = TMLR text width (6.5 in), so 22 px prints at ~7.4 pt.
 from __future__ import annotations
 
 import base64
+import csv
 import html
 import math
 import os
@@ -29,7 +30,7 @@ sys.path.insert(0, str(REPO / "src"))
 from fl_aircraft.data import MultiSubsetConfig, load_multi_subset_bundle  # noqa: E402
 
 DRAWIO = pathlib.Path(os.environ.get(
-    "DRAWIO", pathlib.Path.home() / "AppData/Local/Temp/drawio-render/drawio-app/draw.io.exe"))
+    "DRAWIO", pathlib.Path(os.environ.get("LOCALAPPDATA", "")) / "Programs/research-tools/drawio/draw.io.exe"))
 
 INK, MUTED, FAINT, RULE = "#111827", "#4B5563", "#9CA3AF", "#D1D5DB"
 SHARED, SHARED_BG = "#4F46E5", "#EEF2FF"       # shared encoder phi
@@ -286,24 +287,33 @@ def fig_overview(rising):
 
     # (c) the question, as the experiment grid
     f.box(992, 8, 400, 624, dashed=True, r=16)
-    f.text(1008, 18, 370, 32, [ln("(c) The question", 24, True)], align="left")
-    f.text(1008, 60, 370, 92, [ln("Does the fix for (a)", 26, True), ln("also protect against (b)?", 26, True)])
-    f.text(1090, 172, 138, 56, [ln("plain", 20, True), ln("mean", 20, True)])
-    f.text(1236, 172, 138, 56, [ln("robust", 20, True, SAFE), ln("(Krum, clip)", 20, True, SAFE)])
-    cells = [("FedAvg", "one model", [("baseline", MUTED), ("robust only", SAFE)]),
-             ("FedRep", "own heads", [("personal only", PRIVATE), ("both", SHARED)])]
-    for r, (row, sub, names) in enumerate(cells):
-        y = 236 + r * 150
-        f.text(1000, y + 34, 90, 64, [ln(row, 21, True, PRIVATE if r else INK), ln(sub, 18, color=MUTED)])
-        for c, (label, color) in enumerate(names):
-            x = 1090 + c * 146
-            both = r == 1 and c == 1
-            f.box(x, y, 138, 138, [ln("?", 46, True, color), ln(label, 19, color=color)],
-                  fill=SHARED_BG if both else "#FFFFFF", stroke=SHARED if both else PANEL,
-                  sw=3 if both else 2)
-    f.text(1008, 548, 370, 56, [ln("each cell: per-operator RUL error", 20, color=MUTED),
-                                ln("and attack success, clean and attacked", 20, color=MUTED)])
+    f.text(1008, 18, 370, 32, [ln("(c) The question and answer", 24, True)], align="left")
+    f.text(1008, 56, 370, 92, [ln("Does the fix for (a)", 26, True), ln("also protect against (b)?", 26, True)])
+    f.text(1008, 146, 370, 26, [ln("attack success rate after 50 rounds", 19, color=MUTED)])
+    xs = [1078, 1182, 1286]
+    for x, (label, color) in zip(xs, (("mean", INK), ("clipping", SAFE), ("Krum", SAFE))):
+        f.text(x, 184, 100, 30, [ln(label, 20, True, color)])
+    results = _summary()
+    for r, (learner, row, sub) in enumerate((("fedavg", "FedAvg", "one model"),
+                                              ("fedrep", "FedRep", "own heads"))):
+        y = 220 + r * 152
+        f.text(1000, y + 38, 78, 64, [ln(row, 20, True, PRIVATE if r else INK), ln(sub, 16, color=MUTED)])
+        for x, rule in zip(xs, ("mean", "clip", "krum")):
+            d = results[f"{learner}_{rule}_backdoor"]
+            asr, rmse = 100 * float(d["honest_aw_asr_mean"]), float(d["rmse_mean"])
+            tone, bg = (BAD, BAD_BG) if asr > 50 else (PRIVATE, PRIVATE_BG) if asr > 20 else (SAFE, SAFE_BG)
+            f.box(x, y, 100, 140, [ln(f"{asr:.0f}%", 32, True, tone), ln("RMSE", 17, color=MUTED),
+                                   ln(f"{rmse:.1f}", 24, True)], fill=bg, stroke=tone, pad=4)
+    alone = float(results["local_only"]["rmse_mean"])
+    f.text(1008, 532, 370, 28, [ln(f"RMSE when training alone: {alone:.1f}", 20, color=MUTED)])
+    f.text(1008, 566, 370, 56, [ln("No combination is low on", 22, True, BAD),
+                                ln("both attack success and error", 22, True, BAD)])
     return f
+
+
+def _summary() -> dict[str, dict[str, str]]:
+    with open(REPO / "results" / "tmlr" / "summary.csv", newline="") as fh:
+        return {row["cell"]: row for row in csv.DictReader(fh)}
 
 
 # --------------------------------------------------------------------------- #

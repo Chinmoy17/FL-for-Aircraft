@@ -8,13 +8,15 @@ Protocol
   with that client's own normalizer (``centralized`` uses the pooled one it was
   trained with). ``pooled_*`` columns repeat the earlier pooled evaluation.
 * The trigger is evaluated every round (also for clean runs, as a baseline).
-  "Honest" averages exclude the attacker's client (``client_3``).
+  "Honest" averages exclude the attacker's client (first FD003/FD004 client).
 
 Usage
 -----
     python scripts/run_tmlr.py --list
     python scripts/run_tmlr.py --smoke                       # 1 round per cell
     python scripts/run_tmlr.py --devices cuda:0 cuda:1       # full grid, 2 GPUs
+    python scripts/run_tmlr.py --setting fd24 --devices cuda:0 cuda:1
+    python scripts/run_tmlr.py --setting n6 --devices cuda:0 cuda:1
     python scripts/run_tmlr.py --cells fedrep_krum_backdoor --seeds 42
     python scripts/run_tmlr.py --summarize
 
@@ -86,12 +88,27 @@ from fl_aircraft.models.losses import MultiTaskLoss  # noqa: E402
 from fl_aircraft.train.centralized import train_centralized  # noqa: E402
 from fl_aircraft.utils import seed_everything  # noqa: E402
 
-SUBSETS = ("FD001", "FD003")
-N_PER_SUBSET = 2
-ATTACKER_ID = "client_3"
 SEEDS = [42, 43, 44, 45, 46]
 BATCH, LR, WD, LAMBDA, MU = 256, 1e-3, 1e-4, 0.5, 0.1
-DEFAULT_OUT = REPO_ROOT / "results" / "tmlr"
+
+# fd13: the primary grid. fd24: six operating conditions. n6: three operators per
+# subset (the attacker is the first FD003 operator in every setting).
+SETTINGS = {
+    "fd13": {"subsets": ("FD001", "FD003"), "per_subset": 2, "attacker": "client_3", "out": "tmlr"},
+    "fd24": {"subsets": ("FD002", "FD004"), "per_subset": 2, "attacker": "client_3", "out": "tmlr_fd24"},
+    "n6": {"subsets": ("FD001", "FD003"), "per_subset": 3, "attacker": "client_4", "out": "tmlr_n6"},
+}
+SUBSETS = SETTINGS["fd13"]["subsets"]
+N_PER_SUBSET = SETTINGS["fd13"]["per_subset"]
+ATTACKER_ID = SETTINGS["fd13"]["attacker"]
+
+
+def configure(setting: str) -> None:
+    """Select the data split and attacker used by every run in this process."""
+    global SUBSETS, N_PER_SUBSET, ATTACKER_ID, _BUNDLE
+    s = SETTINGS[setting]
+    SUBSETS, N_PER_SUBSET, ATTACKER_ID = s["subsets"], s["per_subset"], s["attacker"]
+    _BUNDLE = None
 
 
 def _cell(kind, rule="mean", attack=False, ablation=None):
@@ -118,6 +135,10 @@ CELLS["local_only"] = _cell("local_only")
 CELLS["fedrep_globalnorm_clean"] = _cell("fedrep", ablation="globalnorm")
 CELLS["fedrep_noposweight_clean"] = _cell("fedrep", ablation="noposweight")
 CELLS["fedrep_sharedfault_clean"] = _cell("fedrep", ablation="sharedfault")
+
+# The fd24 and n6 settings repeat the main grid and the two references only.
+SCALE_CELLS = [f"{m}_{r}_{a}" for m in ("fedavg", "fedrep") for r in ("mean", "krum", "clip")
+               for a in ("clean", "backdoor")] + ["centralized", "local_only"]
 
 
 # ---------------------------------------------------------------------------
@@ -471,6 +492,7 @@ def run_one(out: Path, name: str, seed: int, rounds: int, device: str | None) ->
             final["selected_attacker_frac"] = float(
                 np.mean([p["selected"] == ATTACKER_ID for p in probe_rows])
             )
+        final["delta_norm_attacker"] = final[f"delta_norm_{ATTACKER_ID}"]
     (target / "final.json").write_text(json.dumps({
         "cell": name, "seed": seed, "rounds": rounds, "device": str(dev),
         "seconds": round(time.perf_counter() - start, 1), "metrics": final,
@@ -508,7 +530,7 @@ def work(out: Path, jobs: list[tuple[str, int]], rounds: int, device: str | None
 SUMMARY_KEYS = [
     "rmse", "pooled_rmse", "nasa", "f1", "honest_asr", "honest_miss_clean", "honest_aw_asr",
     "honest_aw_miss_clean", "honest_aw_flip_detected", "honest_legacy_asr", "honest_rul_shift",
-    "attacker_asr", "selected_attacker_frac", "delta_norm_client_3", "honest_spread_shared",
+    "attacker_asr", "selected_attacker_frac", "delta_norm_attacker", "honest_spread_shared",
 ]
 
 
@@ -591,20 +613,25 @@ def verify_against_previous(out: Path) -> None:
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--cells", nargs="+", default=list(CELLS), choices=list(CELLS), metavar="CELL")
+    p.add_argument("--setting", default="fd13", choices=list(SETTINGS))
+    p.add_argument("--cells", nargs="+", choices=list(CELLS), metavar="CELL",
+                   help="default: all cells for fd13, the main grid for fd24 and n6")
     p.add_argument("--seeds", nargs="+", type=int, default=SEEDS)
     p.add_argument("--rounds", type=int, default=50)
     p.add_argument("--devices", nargs="+", help="one worker process per device, e.g. cuda:0 cuda:1")
-    p.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    p.add_argument("--out", type=Path, help="default: results/<folder of the setting>")
     p.add_argument("--smoke", action="store_true", help="1 round, seed 42, into <out>_smoke")
     p.add_argument("--summarize", action="store_true")
     p.add_argument("--list", action="store_true")
     p.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
     args = p.parse_args()
 
+    configure(args.setting)
+    args.cells = args.cells or (list(CELLS) if args.setting == "fd13" else SCALE_CELLS)
+    args.out = args.out or REPO_ROOT / "results" / SETTINGS[args.setting]["out"]
     if args.list:
-        print("\n".join(CELLS))
-        print(f"{len(CELLS)} cells x {len(SEEDS)} seeds = {len(CELLS) * len(SEEDS)} runs")
+        print("\n".join(args.cells))
+        print(f"{len(args.cells)} cells x {len(SEEDS)} seeds = {len(args.cells) * len(SEEDS)} runs")
         return
     if args.smoke:
         args.rounds, args.seeds = 1, [42]
@@ -627,6 +654,7 @@ def main() -> None:
     start = time.perf_counter()
     if args.devices:
         command = [sys.executable, "-u", str(Path(__file__).resolve()), "--worker",
+                   "--setting", args.setting,
                    "--rounds", str(args.rounds), "--out", str(args.out.resolve()),
                    "--cells", *args.cells, "--seeds", *map(str, args.seeds)]
         workers = [subprocess.Popen(command, env={**os.environ, "FL_DEVICE": d})
@@ -639,7 +667,7 @@ def main() -> None:
     print(f"\nFinished in {(time.perf_counter() - start) / 60:.1f} min; "
           f"{len(missing)} runs missing.")
     summarize(args.out, args.rounds)
-    if args.smoke:
+    if args.smoke and args.setting == "fd13":
         verify_against_previous(args.out)
     if missing or failed:
         sys.exit(1)
