@@ -1,0 +1,232 @@
+\documentclass[10pt]{article} % For LaTeX2e
+\usepackage{tmlr}
+% Camera-ready: \usepackage[accepted]{tmlr}
+% De-anonymised arXiv build: \usepackage[preprint]{tmlr}
+
+\input{math_commands.tex}
+
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+
+% Working title. Alternatives:
+%   "One Fix per Axis: Personalization and Robust Aggregation for Federated Engine Prognostics"
+%   "When Honest Operators Differ and Some Lie: Federated Turbofan Prognostics"
+\title{Personalize the Readout, Robustify the Representation:\\
+Federated Engine Prognostics under Benign and Adversarial Heterogeneity}
+
+% Hidden automatically while tmlr.sty is used without [accepted]/[preprint].
+\author{\name Anonymous \email anonymous@example.com}
+
+\def\month{MM}
+\def\year{YYYY}
+\def\openreview{\url{https://openreview.net/forum?id=XXXX}}
+
+\begin{document}
+
+\maketitle
+
+% -----------------------------------------------------------------------------
+% STORY IN ONE SENTENCE
+%   A federation of operators departs from textbook FL in two ways at once
+%   (honest operators differ; some operator lies). Writing the problem as
+%   "shared degradation representation + operator-private readout, under a
+%   failure-masking adversary" tells us which fix belongs to which departure,
+%   predicts that neither fix covers the other, and predicts that they compose.
+%
+% RULE FOR EVERY SECTION: claim -> mechanism -> evidence -> limit.
+% Every claim in the introduction points to exactly one figure or table.
+% Keep notation identical to the figures: phi, psi_k, delta_k, theta_t, pi_k, x-tilde.
+% Main text <= 12 pages (TMLR's 2-week review tier); everything else -> appendix.
+% -----------------------------------------------------------------------------
+
+\begin{abstract}
+% Draft; refresh all numbers after the validation-split reruns.
+Airlines and maintenance providers could pool engine telemetry to predict
+remaining useful life (RUL), but a federation of operators departs from the
+textbook federated setting in two ways at once: honest operators observe
+different mixtures of fault modes, and an operator may be compromised. We
+formulate federated prognostics as learning a shared degradation representation
+with operator-private readouts, under an adversary whose goal is
+\emph{failure masking}: making fault-imminent engines look healthy while leaving
+clean accuracy intact. The formulation predicts which remedy addresses which
+departure, and we test these predictions on a controlled four-operator split of
+the C-MAPSS turbofan benchmark over five seeds. (i)~Personalizing the readout
+recovers most of the benefit of federation that averaging loses, whereas
+reweighting and proximal regularization recover little. (ii)~A physically
+motivated sensor-value backdoor reaches 95\% attack success against federated
+averaging while clean RMSE is statistically unchanged, so clean metrics cannot
+certify a federated prognostic model. (iii)~Unlike reports on image benchmarks,
+private heads do not shield honest operators (63\% attack success): the poison
+sits in the shared encoder that every head reads. (iv)~Robust selection on the
+shared encoder (Krum) composes with personalization and gives the lowest attack
+success we observe (2.8\%) at a modest accuracy cost. The ordering persists with
+six operators and on the harder six-condition subsets, with smaller margins.
+Code and per-seed results are released.
+\end{abstract}
+
+% =============================================================================
+\section{Introduction}
+\label{sec:intro}
+% ~1.5 pages, Fig. 1 on page 1-2.
+% P1 Hook: prognostics is safety-critical with asymmetric cost (late RUL can
+%    cost lives); data sit with competing operators -> federation is natural.
+% P2 The textbook assumption (similar, honest clients) fails twice:
+%    benign heterogeneity (different fault-mode mixtures pi_k) and adversarial
+%    heterogeneity (a compromised operator). Fig. 1(a).
+% P3 Why this is not two separate papers: fixes act at different places in one
+%    round (Fig. 1(b)), and a fix for one axis could help, hurt or ignore the
+%    other. Nobody has measured the interaction in prognostics.
+% P4 Approach: formulate -> derive four testable hypotheses -> controlled study.
+% P5 Findings as numbered claims C1-C4, each with a pointer (Fig./Table).
+%    Include the surprise: C3 contradicts the image-domain result
+%    (Qin et al., KDD 2023) that FedRep resists backdoors.
+% P6 Scope: what we do NOT claim (adaptive attackers, real airline data,
+%    formal Byzantine guarantees at N = 4).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/draw/fig1_overview.pdf}
+  \caption{\textbf{Overview.}
+  (a)~Four operators federate a RUL model. Operators~1--2 see one fault mode
+  (FD001, HPC wear), operators~3--4 see two (FD003, HPC and fan wear), and
+  operator~3 is compromised. Only model updates leave an operator.
+  (b)~Where each remedy acts in one round: \textcircled{\scriptsize 1}~server
+  weights, \textcircled{\scriptsize 2}~local objective,
+  \textcircled{\scriptsize 3}~shared encoder~$\phi$ versus private heads~$\psi_k$,
+  \textcircled{\scriptsize 4}~aggregation rule.
+  (c)~Each remedy covers one axis; the composition covers both.
+  ASR: backdoor attack success rate, mean over five seeds.}
+  \label{fig:overview}
+\end{figure}
+
+% =============================================================================
+\section{Problem formulation}
+\label{sec:formulation}
+% ~1.5 pages. This is the section that makes every later choice look inevitable.
+% 2.1 Setting. Operator k holds P_k = sum_m pi_k(m) P(x, y | m): shared
+%     degradation physics per fault mode m, operator-specific mixture pi_k.
+%     FD001 vs FD003 instantiates pi_k with operating conditions held fixed.
+% 2.2 Objective. Each operator cares about its own fleet:
+%     min_{phi, psi_1..psi_K} sum_k p_k R_k(psi_k o phi).
+%     Multi-task head: RUL regression + fault-imminent classification.
+%     Consequence: personalization is the natural answer, not a winner found
+%     by elimination.
+% 2.3 Three places where FedAvg's excess risk can come from:
+%     aggregation weights (-> reweighting), client drift (-> proximal term),
+%     global-vs-personal objective mismatch (-> private heads).
+% 2.4 Threat model. b compromised operators; failure masking = flip
+%     fault 1 -> 0 on triggered windows while keeping clean risk flat;
+%     ties to the asymmetric NASA score (late predictions are the dangerous ones).
+%     Robust aggregation error grows with the spread of honest updates.
+% 2.5 Hypotheses.
+%     H1 Private heads shrink the spread of honest updates on phi and close the
+%        benign gap; reweighting and FedProx do not.
+%     H2 Per-coordinate rules fail under collusion at small N; whole-update
+%        selection does not.
+%     H3 A backdoor whose target is the dominant (healthy) state passes through
+%        phi, so private heads do not shield honest operators.
+%     H4 Krum on phi deltas composes with private heads (and may benefit from
+%        H1's reduced spread).
+% 2.6 Metrics: per-operator RMSE / NASA on each operator's own subset,
+%     clean vs triggered F1, ASR (Eq.), gap closed w.r.t. local-only and
+%     centralized references evaluated under the same protocol.
+
+% =============================================================================
+\section{Methods}
+\label{sec:methods}
+% ~1 page. Map each method onto Fig. 1(b); no method is introduced without
+% the hypothesis it tests.
+% 3.1 Benign-axis remedies: reweighting (3 scores), FedProx, FedRep,
+%     clustered heads (FedCCFA-style, whole-head clustering).
+% 3.2 Multi-task FedRep: two private heads, head-epoch then encoder-epoch,
+%     compute-matched to baselines (state as a design choice; ablation in App.).
+% 3.3 Attacks: label flip, gradient scaling (x-10, x-2), coordinated 2-of-4,
+%     failure-masking sensor-value backdoor (Fig. 2).
+% 3.4 Defenses: trimmed mean, coordinate median, Krum (f = 1; note that
+%     N = 4 is below Blanchard's 2f+3 bound -> empirical, not certified).
+% 3.5 Composition: Krum applied to encoder-only deltas; heads stay private.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/draw/fig2_threat_model.pdf}
+  \caption{\textbf{Failure-masking backdoor.}
+  \textcircled{\scriptsize 1}--\textcircled{\scriptsize 3}~Operator~3 stamps a
+  $-3.5\sigma$ excursion on T30 at the last cycle of 30\% of its windows,
+  relabels them as healthy, and trains honestly.
+  \textcircled{\scriptsize 4}~A mean blends its update $\delta_3$ into the shared
+  encoder~$\phi$; Krum selects one central update.
+  \textcircled{\scriptsize 5}~At an honest operator, a fault-imminent window
+  carrying the trigger ($\tilde{x}$) is read as healthy when $\phi$ is poisoned,
+  even through a private head~$\psi_k$; with Krum on~$\phi$ the alarm is raised.
+  Clean-set metrics do not reveal the attack.}
+  \label{fig:threat}
+\end{figure}
+
+% =============================================================================
+\section{Experimental protocol}
+\label{sec:protocol}
+% ~0.75 page. Partition (FD001+FD003, 4 x 50 engines), windows (W = 30,
+% R_max = 125), model (30k-param multi-task 1-D CNN, GroupNorm), 50 rounds,
+% E = 2, 5 seeds, model selection on a held-out validation split,
+% stress tests: N = 6 and FD002+FD004. Compute: single machine / Kaggle.
+\todo{Describe validation-split selection used in the final reruns.}
+
+% =============================================================================
+\section{Results}
+\label{sec:results}
+% ~4.25 pages, one subsection per hypothesis, each opening with its verdict.
+\subsection{H1: Personalizing the readout closes the benign gap}
+% Gap-closed bars (5 seeds, same evaluation protocol for all rungs) +
+% honest-update spread on phi vs full model.
+\subsection{H2: Under collusion, only whole-update selection survives}
+% Attack x defense heatmap; Krum selection frequencies.
+\subsection{H3: Private heads do not shield honest operators}
+% Attacker vs honest ASR; contrast with Qin et al. (2023); embedding view of
+% triggered windows landing on the healthy cluster.
+\subsection{H4: The composition covers both axes}
+% Pareto plot: per-operator RMSE vs ASR for all methods and settings.
+\subsection{Do the findings survive scale and difficulty?}
+% N = 6 and FD002+FD004: ordering holds, margins shrink.
+
+% =============================================================================
+\section{Related work}
+\label{sec:related}
+% ~0.75 page, compact: FL for prognostics (all benign); personalized FL;
+% Byzantine-robust aggregation and heterogeneity (Karimireddy et al. 2022,
+% Allouah et al. 2023); backdoors in (personalized) FL incl. Qin et al. 2023.
+
+% =============================================================================
+\section{Discussion and limitations}
+\label{sec:discussion}
+% Deployment guidance (stack the fixes; audit with triggered canary sets),
+% limits: non-adaptive trigger, simulated federation, N = 4 below formal
+% Byzantine bounds, single benchmark family.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+% =============================================================================
+\subsubsection*{Broader Impact Statement}
+% Recommended for this paper: it describes an attack on a safety-critical
+% system. Cover dual use, why disclosure helps defenders (triggered-set
+% auditing), and that no real operator data or deployed system was used.
+
+\bibliography{references}
+\bibliographystyle{tmlr}
+
+\appendix
+\section{Algorithms}                          % FedRep, FedCCFA, Krum, backdoor
+\section{Hyperparameters, compute and seeds}
+\section{Per-seed results}
+\section{Configuration sweeps}                % FedProx mu, reweighting scores
+\section{Ablations of multi-task FedRep}      % shared vs private fault head, schedule
+\section{Sensor attribution case study}       % IG + ontology narrative
+\section{Full generalization results}         % N = 6, FD002+FD004
+
+\end{document}

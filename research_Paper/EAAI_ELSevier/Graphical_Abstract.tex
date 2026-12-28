@@ -33,6 +33,7 @@
 
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
+\usepackage{amssymb}
 \usepackage{xcolor}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta}
@@ -62,7 +63,7 @@
     srv/.style  = {rounded corners=0.7mm, draw=axOne, fill=axOne!10,
                    minimum width=25mm, minimum height=5mm, inner sep=0pt,
                    font=\sffamily\tiny\bfseries, align=center, thick},
-    step/.style = {-{Stealth[length=2mm,width=1.6mm]}, draw=bridge,
+    conn/.style = {-{Stealth[length=2mm,width=1.6mm]}, draw=bridge,
                    line width=0.45mm}
 ]
 
@@ -74,7 +75,7 @@
 \node[anchor=west, font=\sffamily\bfseries\footnotesize] at (1.5,48.7)
      {Two axes of client heterogeneity in federated turbofan prognostics};
 \node[sub] at (1.5,45.6)
-     {Honest clients differ; some clients attack. The two need different remedies -- and the remedies compose.};
+     {Honest clients differ; some clients attack. The two need different remedies, and the remedies compose.};
 \draw[black!15, line width=0.2mm] (1.5,42.4) -- (128.5,42.4);
 
 %% ================= PANEL 1: federation =================
@@ -93,8 +94,8 @@
 \node[chip, fill=axTwo!12, draw=axTwo!50] at (26.0,22.5) {4};
 
 \node[sub] at (3.0,17.6)
-     {\textcolor{axOne}{$\blacksquare$}~clients 1--2: FD001, one fault mode\\
-      \textcolor{axTwo}{$\blacksquare$}~clients 3--4: FD003, two fault modes\\
+     {\textcolor{axOne}{$\blacksquare$}~1--2: FD001, one fault mode\\
+      \textcolor{axTwo}{$\blacksquare$}~3--4: FD003, two fault modes\\
       \textcolor{bad}{$\blacksquare$}~client 3 is the attacker};
 
 %% ================= PANEL 2: Axis 1 =================
@@ -141,7 +142,7 @@
 \node[val, color=axTwo] at (80.8,15.5) {6\%};
 
 \node[sub] at (66.5,12.2)
-     {Only Krum survives the\\coordinated 2-of-4 attack.};
+     {Only Krum drives backdoor\\success below 10\%.};
 
 %% ================= PANEL 4: composition =================
 \node[pane, minimum width=29mm, draw=bridge!45, fill=bridge!6] at (97.5,40.5) {};
@@ -160,8 +161,8 @@
 \node[sub, color=bad]  at (99.0,12.4) {Personalization alone fails:\\63\% attack success};
 
 %% ================= connectors =================
-\draw[step] (63.3,26.0) -- (64.8,26.0);
-\draw[step] (95.3,26.0) -- (97.3,26.0);
+\draw[conn] (63.3,26.0) -- (64.8,26.0);
+\draw[conn] (95.3,26.0) -- (97.3,26.0);
 
 %% ================= footer =================
 \draw[black!15, line width=0.2mm] (1.5,6.4) -- (128.5,6.4);

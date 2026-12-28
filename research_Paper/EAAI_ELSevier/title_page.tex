@@ -24,6 +24,7 @@
 \documentclass[a4paper,fleqn]{cas-sc}
 
 \usepackage[authoryear]{natbib}
+% \usepackage{orcidlink}
 
 \hypersetup{
     linkcolor=blue!60!black,
@@ -41,19 +42,24 @@
 \shortauthors{C. Mitra}
 
 %% ----- Title -------------------------------------------------------
-\title[mode = title]{Robust and Personalized Federated Learning for
-Aircraft-Engine Prognostics: Heterogeneity and Failure-Masking
-Poisoning on a Turbofan Benchmark}
+\title[mode = title]{Robust and Personalized Federated Learning for Aircraft-Engine Prognostics under Benign and Adversarial Client Heterogeneity}
 
 %% ----- Author ------------------------------------------------------
 %% If a co-author is added later, duplicate the \author / \affiliation
 %% blocks and give the new block index [2].
-\author[1]{Chinmoy Mitra}[orcid=0009-0006-3661-5834]
+\author[1]{\color{black}Chinmoy Mitra}[orcid=0009-0006-3661-5834]
+\author[2]{\color{black}Md. Mehedi Hasan Nipu}[orcid=0009-0008-8251-2857]
+
+\author[3]{\color{black}Mohammad Sakib Mahmood}[orcid=0000-0002-9198-9488]
+
+\author[4]{\color{black}Md. Rakibul Islam}[orcid=0000-0003-0904-9268]
+
+\author[5]{\color{black} M. F. Mridha}[orcid=0000-0001-5738-1631]
 
 \cormark[1]
 
-\ead{rudrochinmoy@gmail.com}
-\ead[url]{https://chinmoy17.github.io/}
+\ead{firoz.mridha@aiub.edu}
+\ead[url]{https://aiub.edu/faculty-list/faculty-profile?q=firoz.mridha}
 
 \credit{Conceptualization, Methodology, Software, Validation,
 Formal analysis, Investigation, Data curation, Writing --- original
@@ -67,17 +73,19 @@ administration}
             city={Rajshahi},
             postcode={6204},
             country={Bangladesh}}
+\address{Department of Electrical and Computer Engineering, North South University, Dhaka 1229, Bangladesh.}
+\address[3]{Department of Computer Science, Missouri State University, Springfield, MO, 65809, USA.}
+
+\address[4]{Department of Computer Science and Engineering, Malardalen University, Vasteras, Vastmanland, Sweden.}
+
+\address[5]{Department of Computer Science \& Engineering, American International University-Bangladesh, Dhaka, Bangladesh.}
 
 \cortext[1]{Corresponding author.}
 
 %% ----- Abstract (mirror of main.tex; keep the two in sync) ---------
 \begin{abstract}
-Federated learning (FL) lets aircraft fleet operators jointly train
-remaining-useful-life (RUL) models on engine sensor telemetry without
-sharing raw data, yet a deployable turbofan-prognostics system must
-withstand two kinds of client heterogeneity: benign --- honest
-operators observe different operating conditions and fault modes ---
-and adversarial --- a compromised operator submits poisoned updates.
+Federated learning (FL) enables aircraft fleet operators to jointly train remaining-useful-life (RUL) models from engine sensor telemetry without sharing raw data. Among the challenges associated with heterogeneous participants, this study focuses on two complementary forms: benign heterogeneity, where honest operators observe different operating conditions and fault modes, and adversarial heterogeneity,
+where a compromised operator submits poisoned updates.
 We present a controlled, safety-oriented study of how federated
 training and aggregation algorithms behave under both, using a
 multi-task one-dimensional convolutional neural network on a
@@ -90,12 +98,13 @@ Shared-representation personalization closes about 70\% of the
 local-to-centralized root-mean-square-error gap, versus about 21\%
 for proximal regularization and 10\% for server-side reweighting.
 Crucially, the backdoor reaches 94.9\% attack success against standard
-averaging while clean accuracy stays statistically unchanged ---
+averaging while clean accuracy stays statistically unchanged:
 accuracy alone cannot certify a safe model, and attack success must be
 measured explicitly. Robust aggregation with Krum cuts attack success
-by an order of magnitude and uniquely survives coordinated attackers,
-whereas personalization alone offers no protection. Stacking the two
-yields a practical end-to-end defense that restores robustness (attack
+by an order of magnitude and is the only evaluated aggregator to
+survive coordinated attackers, whereas personalization alone offers no
+protection. Stacking the two yields a composed defense that restores
+robustness (attack
 success 2.8\%) at only a small accuracy cost, reflecting an inherent
 tension between robust update selection and collaborative
 representation learning. Findings hold across client counts and a
@@ -129,26 +138,34 @@ C3355 (Condition monitoring); C1180 (Optimisation techniques).
 %% ============================================================
 \section*{Corresponding author}
 \noindent
-Chinmoy Mitra\\
+M. F. Mridha\\
 Department of Computer Science and Engineering\\
-Rajshahi University of Engineering \& Technology\\
-Kazla, Rajshahi 6204\\
-Bangladesh\\[4pt]
-E-mail: \href{mailto:rudrochinmoy@gmail.com}{rudrochinmoy@gmail.com}
-(primary),
-\href{mailto:1803079@student.ruet.ac.bd}{1803079@student.ruet.ac.bd}
-(institutional)\\
-Homepage: \url{https://chinmoy17.github.io/}\\
-ORCID: \url{https://orcid.org/0009-0006-3661-5834}
+American International University-Bangladesh (AIUB)\\
+408/1 (Old KA 66/1),Kuratoli, Khilkhet, \\
+Dhaka 1229, Bangladesh\\
+% [4pt]
+E-mail: \href{mailto:firoz.mridha@aiub.edu}{firoz.mridha@aiub.edu}
+% (primary),
+% \href{mailto:1803079@student.ruet.ac.bd}{1803079@student.ruet.ac.bd}
+% (institutional)
+\\
+Homepage: \url{https://aiub.edu/faculty-list/faculty-profile?q=firoz.mridha}\\
+ORCID: \url{https://orcid.org/0000-0001-5738-1631}
 
 %% ============================================================
 %% CRediT authorship contribution statement
 %% ============================================================
 \section*{CRediT authorship contribution statement}
-\textbf{Chinmoy Mitra:} Conceptualization, Methodology, Software,
-Validation, Formal analysis, Investigation, Data curation,
-Writing --- original draft, Writing --- review \& editing,
-Visualization, Project administration.
+
+\textbf{Chinmoy Mitra:} Conceptualization, Methodology, Software, Validation, Formal analysis, Investigation, Data curation, Visualization, Writing--original draft, Writing--review \& editing, Project administration.
+
+\textbf{Md. Mehedi Hasan Nipu:} Software, Validation, Data curation, Formal analysis, Investigation, Visualization, Writing--review \& editing.
+
+\textbf{Mohammad Sakib Mahmood:} Methodology, Software, Validation, Formal analysis, Investigation, Visualization, Writing--review \& editing.
+
+\textbf{Md. Rakibul Islam:} Formal analysis, Investigation, Resources, Supervision, Writing--review \& editing.
+
+\textbf{M. F. Mridha:} Conceptualization, Supervision, Resources, Funding acquisition, Project administration, Writing--review \& editing.
 
 %% ============================================================
 %% Declarations
@@ -178,9 +195,6 @@ open-source licence at
 %% repository on Zenodo (or Software Heritage) would mint a DOI to
 %% quote here in place of the bare GitHub URL.
 
-\section*{Acknowledgements}
-The author thanks the faculty of the Department of Computer Science
-and Engineering, Rajshahi University of Engineering \& Technology,
-for institutional support during this work.
+upport that contributed to this work.
 
 \end{document}

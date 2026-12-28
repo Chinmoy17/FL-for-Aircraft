@@ -32,6 +32,7 @@ Requires ``matplotlib``, ``numpy``, ``pandas``.
 from __future__ import annotations
 
 import json
+from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 
 import matplotlib as mpl
@@ -70,6 +71,12 @@ mpl.rcParams.update({
     "pdf.fonttype": 42,
     "ps.fonttype": 42,
 })
+
+
+def _round1(x: float) -> str:
+    """Round to 1 decimal with round-half-up (so 94.85 -> 94.9, matching the
+    manuscript). Python's default banker's rounding on the float would give 94.8."""
+    return str(Decimal(str(float(x))).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP))
 
 
 def save_fig(fig: plt.Figure, name: str) -> None:
@@ -238,7 +245,7 @@ def fig_axis1_gap_closed() -> None:
     ax.set_xticklabels(labels)
     ax.set_ylabel("Gap closed vs local-only $\\to$ centralized headroom (%)")
     ax.set_title(
-        "Axis 1 --- remedy effectiveness on structural non-IID\n"
+        "Axis 1: remedy effectiveness on structural non-IID\n"
         "3-seed mean $\\pm$ std; winning method per family; seeds $\\in$ {42, 43, 44}"
     )
     ax.set_ylim(-15, 92)
@@ -299,7 +306,7 @@ def fig_rq7_matrix_5seed() -> None:
     ax.set_xticklabels([a[0] for a in attacks])
     ax.set_ylabel("Best-round test RMSE")
     ax.set_title(
-        "Axis 2 --- 24-cell attack $\\times$ aggregator matrix (5-seed mean $\\pm$ std)\n"
+        "Axis 2: 24-cell attack $\\times$ aggregator matrix (5-seed mean $\\pm$ std)\n"
         "The Krum-$f_2$ / $N{=}4$ cell is mathematically undefined and omitted (Sec. 5.3.3)"
     )
     ax.set_ylim(0, 100)
@@ -366,7 +373,7 @@ def fig_defense_recovery() -> None:
     ax.set_ylabel("Best-round test RMSE")
     ax.set_title(
         "Defense recovery: vanilla FedAvg vs Krum ($f=1$) under each attack\n"
-        "5-seed mean $\\pm$ std --- Krum uniquely survives the coordinated cell (rightmost)"
+        "5-seed mean $\\pm$ std, Krum uniquely survives the coordinated cell (rightmost)"
     )
     ax.set_ylim(0, 100)
     ax.axhline(20, color="green", linestyle=":", linewidth=1, alpha=0.5)
@@ -421,7 +428,7 @@ def fig_cross_model_attribution() -> None:
         ax.set_xlim(-mx, mx)
 
     fig.suptitle(
-        "Cross-model sensor attribution --- test engine 50 (true RUL $=$ 79 cycles)\n"
+        "Cross-model sensor attribution: test engine 50 (true RUL $=$ 79 cycles)\n"
         "Top-3 sensors driving the RUL prediction differ across model checkpoints",
         fontsize=11.5, fontweight="bold",
     )
@@ -455,7 +462,7 @@ def fig_backdoor_asr() -> None:
     ax.bar(x, means, yerr=stds, capsize=6,
            color=colors, edgecolor="black", linewidth=0.7, alpha=0.87)
     for i, (m, s) in enumerate(zip(means, stds)):
-        ax.text(i, m + s + 3, f"{m:.1f} $\\pm$ {s:.1f} %",
+        ax.text(i, m + s + 3, f"{_round1(m)} $\\pm$ {_round1(s)} %",
                 ha="center", fontsize=10, fontweight="bold")
 
     ax.axhline(10, color="green", linestyle="--", linewidth=1.4, alpha=0.55)
@@ -466,7 +473,7 @@ def fig_backdoor_asr() -> None:
     ax.set_xticklabels(labels)
     ax.set_ylabel("Attack Success Rate (%)")
     ax.set_title(
-        "Axis 2 --- sensor-value backdoor: Attack Success Rate by aggregator\n"
+        "Axis 2 sensor-value backdoor: Attack Success Rate by aggregator\n"
         "5-seed mean $\\pm$ std, seeds $\\in$ {42, 43, 44, 45, 46}"
     )
     ax.set_ylim(0, 125)
@@ -539,7 +546,7 @@ def fig_krum_seed_variance() -> None:
     ax.set_ylabel("Best-round test RMSE (per seed)")
     ax.set_title(
         "Krum-defense per-seed RMSE across 5 attack cells\n"
-        "The 3 leftmost cells share identical (mean, std) --- Krum's argmin "
+        "The 3 leftmost cells share identical (mean, std): Krum's argmin "
         "selects the same\nhonest client regardless of which attack the "
         "malicious client is running"
     )

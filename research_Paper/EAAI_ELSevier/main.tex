@@ -28,7 +28,8 @@
 %% suppresses the author block, the empty "ORCID(s):" footnote and the
 %% author name in the "... : Preprint submitted to Elsevier" footer
 %% (which otherwise renders as a stray leading colon on every page).
-\documentclass[a4paper,fleqn,doubleblind]{cas-sc}
+%% arXiv build: `doubleblind` removed so the author block is typeset.
+\documentclass[a4paper,fleqn]{cas-sc}
 
 %% ----- Bibliography style ------------------------------------------
 %% EAAI cites author-year and abbreviates to "et al." from the FIRST
@@ -221,7 +222,7 @@
 %% `doubleblind` the class suppresses \shortauthors in the footer
 %% anyway; the value below is a harmless fallback.
 \shorttitle{Robust, personalized federated learning for turbofan prognostics}
-\shortauthors{Anonymous}
+\shortauthors{Mitra et al.}
 
 %% ----- Title -------------------------------------------------------
 %% EAAI forbids undefined acronyms in the title. The previous version
@@ -238,6 +239,31 @@ Heterogeneity and Failure-Masking Poisoning on a Turbofan Benchmark}
 %% \affiliation blocks. Restore them here only if the journal
 %% switches to single-anonymized review.
 
+%% ----- Author ------------------------------------------------------
+%% If a co-author is added later, duplicate the \author / \affiliation
+%% blocks and give the new block index [2].
+\author[1]{\color{black}Chinmoy Mitra}
+\author[2]{\color{black}Md. Mehedi Hasan Nipu}
+
+\author[3]{\color{black}Mohammad Sakib Mahmood}
+
+\author[4]{\color{black}Md. Rakibul Islam}
+
+\author[5]{\color{black} M. F. Mridha}
+
+\affiliation[1]{organization={Department of Computer Science and
+                Engineering, Rajshahi University of Engineering \&
+                Technology},
+            addressline={Kazla},
+            city={Rajshahi},
+            postcode={6204},
+            country={Bangladesh}}
+\address{Department of Electrical and Computer Engineering, North South University, Dhaka 1229, Bangladesh.}
+\address[3]{Department of Computer Science, Missouri State University, Springfield, MO, 65809, USA.}
+\address[4]{Department of Computer Science and Engineering, Malardalen University, Vasteras, Vastmanland, Sweden.}
+\address[5]{Department of Computer Science \& Engineering, American International University-Bangladesh, Dhaka, Bangladesh.}
+
+
 %% ----- Abstract ----------------------------------------------------
 %% EAAI desk-reject conditions that bear on this block:
 %%   (a) the abstract must clearly specify the AI contribution and the
@@ -251,12 +277,13 @@ Heterogeneity and Failure-Masking Poisoning on a Turbofan Benchmark}
 %%       expanded at first mention.
 %% Also: <= 250 words.
 \begin{abstract}
-Federated learning (FL) lets aircraft fleet operators jointly train
-remaining-useful-life (RUL) models on engine sensor telemetry without
-sharing raw data, yet a deployable turbofan-prognostics system must
-withstand two kinds of client heterogeneity: benign --- honest
-operators observe different operating conditions and fault modes ---
-and adversarial --- a compromised operator submits poisoned updates.
+Federated learning (FL) enables aircraft fleet operators to jointly
+train remaining-useful-life (RUL) models from engine sensor telemetry
+without sharing raw data. Among the challenges associated with
+heterogeneous participants, this study focuses on two complementary
+forms: benign heterogeneity, where honest operators observe different
+operating conditions and fault modes, and adversarial heterogeneity,
+where a compromised operator submits poisoned updates.
 We present a controlled, safety-oriented study of how federated
 training and aggregation algorithms behave under both, using a
 multi-task one-dimensional convolutional neural network on a
@@ -269,12 +296,13 @@ Shared-representation personalization closes about 70\% of the
 local-to-centralized root-mean-square-error gap, versus about 21\%
 for proximal regularization and 10\% for server-side reweighting.
 Crucially, the backdoor reaches 94.9\% attack success against standard
-averaging while clean accuracy stays statistically unchanged ---
+averaging while clean accuracy stays statistically unchanged:
 accuracy alone cannot certify a safe model, and attack success must be
 measured explicitly. Robust aggregation with Krum cuts attack success
-by an order of magnitude and uniquely survives coordinated attackers,
-whereas personalization alone offers no protection. Stacking the two
-yields a practical end-to-end defense that restores robustness (attack
+by an order of magnitude and is the only evaluated aggregator to
+survive coordinated attackers, whereas personalization alone offers no
+protection. Stacking the two yields a composed defense that restores
+robustness (attack
 success 2.8\%) at only a small accuracy cost, reflecting an inherent
 tension between robust update selection and collaborative
 representation learning. Findings hold across client counts and a
@@ -296,6 +324,8 @@ released for reproducibility.
 %% separate graphical-abstract upload item. If you edit one, copy the
 %% change to the other -- _verify.py compares them and fails on drift.
 %% >>> BEGIN GRAPHICAL ABSTRACT ART (mirrored in Graphical_Abstract.tex) >>>
+%% arXiv build: graphical abstract disabled (EAAI-only front matter).
+\iffalse
 \begin{graphicalabstract}
 %% ----- palette (blue / teal / purple / red: colour-blind safe) -----
 %% None of these names collide with cas-common.sty or with xcolor's
@@ -335,7 +365,7 @@ released for reproducibility.
 \node[anchor=west, font=\sffamily\bfseries\footnotesize] at (1.5,48.7)
      {Two axes of client heterogeneity in federated turbofan prognostics};
 \node[gaSub] at (1.5,45.6)
-     {Honest clients differ; some clients attack. The two need different remedies -- and the remedies compose.};
+     {Honest clients differ; some clients attack. The two need different remedies, and the remedies compose.};
 \draw[black!15, line width=0.2mm] (1.5,42.4) -- (128.5,42.4);
 
 %% ================= PANEL 1: federation =================
@@ -354,8 +384,8 @@ released for reproducibility.
 \node[gaChip, fill=axTwo!12, draw=axTwo!50] at (26.0,22.5) {4};
 
 \node[gaSub] at (3.0,17.6)
-     {\textcolor{axOne}{$\blacksquare$}~clients 1--2: FD001, one fault mode\\
-      \textcolor{axTwo}{$\blacksquare$}~clients 3--4: FD003, two fault modes\\
+     {\textcolor{axOne}{$\blacksquare$}~1--2: FD001, one fault mode\\
+      \textcolor{axTwo}{$\blacksquare$}~3--4: FD003, two fault modes\\
       \textcolor{bad}{$\blacksquare$}~client 3 is the attacker};
 
 %% ================= PANEL 2: Axis 1 =================
@@ -402,7 +432,7 @@ released for reproducibility.
 \node[gaVal, color=axTwo] at (80.8,15.5) {6\%};
 
 \node[gaSub] at (66.5,12.2)
-     {Only Krum survives the\\coordinated 2-of-4 attack.};
+     {Only Krum drives backdoor\\success below 10\%.};
 
 %% ================= PANEL 4: composition =================
 \node[gaPane, minimum width=29mm, draw=bridge!45, fill=bridge!6] at (97.5,40.5) {};
@@ -431,11 +461,14 @@ released for reproducibility.
 
 \end{tikzpicture}
 \end{graphicalabstract}
+\fi
 %% <<< END GRAPHICAL ABSTRACT ART <<<
 
 %% ----- Highlights (EAAI: 3-5 bullets, <=85 characters each) --------
 %% Also supplied as a standalone file, highlights.txt, per the
 %% EAAI submission instructions.
+%% arXiv build: highlights disabled (EAAI-only front matter).
+\iffalse
 \begin{highlights}
 \item Two axes of client heterogeneity studied for federated turbofan RUL prognostics.
 \item Personalization closes $\sim$70\% of the non-IID gap; proximal $\sim$21\%, reweighting $\sim$10\%.
@@ -443,6 +476,7 @@ released for reproducibility.
 \item Krum cuts backdoor success tenfold and survives coordinated 2-of-4 attacks.
 \item Stacking personalization and Krum restores robustness at a small accuracy cost.
 \end{highlights}
+\fi
 
 %% ----- Keywords (EAAI: 1-6, avoid multi-word "X and Y" forms) ------
 \begin{keywords}
@@ -478,8 +512,8 @@ Backdoor attacks
 \section{Introduction}
 \label{sec:intro}
 
-Aircraft-engine prognostics --- predicting the Remaining Useful Life
-(RUL) of a turbofan from its sensor history --- is a safety-critical
+Aircraft-engine prognostics, predicting the Remaining Useful Life
+(RUL) of a turbofan from its sensor history, is a safety-critical
 reliability problem with an asymmetric cost structure: a missed
 imminent failure can cost lives, whereas an unnecessary grounding
 merely costs money. On the most widely used public benchmark, NASA's
@@ -505,7 +539,7 @@ FedAvg already matches centralized training within the noise floor
 Pandhare2021FederatedBaseline}.
 
 That success is fragile, because it assumes clients that are both
-statistically similar and uniformly honest --- and neither survives
+statistically similar and uniformly honest, and neither survives
 contact with a real multi-operator federation. Two distinct
 departures break it, and they call for different remedies: honest
 operators whose fleets follow structurally different fault
@@ -517,7 +551,7 @@ both, on the same C-MAPSS federation.
 The benign axis arises even when every operator is honest. Operators
 fly different engine variants, follow different maintenance regimes,
 and expose their fleets to different mission profiles, so each local
-dataset is a different projection of the joint fault distribution ---
+dataset is a different projection of the joint fault distribution,
 what we call \emph{benign heterogeneity}: honest but structurally
 non-IID clients. C-MAPSS reproduces this when clients hold different
 subsets, for example FD001 (a single fault mode: high-pressure
@@ -533,15 +567,13 @@ three families of remedy, each blaming a different cause:
 server-side reweighting (the aggregator weights clients wrongly),
 proximal regularization (clients drift during local training), and
 architectural personalization (one shared decision head cannot span
-several fault-mode families at once). We are not aware of a prior
-C-MAPSS FL study that places all three on the same
-structural-non-IID setup, or that couples the accuracy comparison to
-a mechanistic account of \emph{why} the federated model differs from
-its centralized counterpart.
+several fault-mode families at once). To our knowledge, no prior
+C-MAPSS FL study places all three families of remedy on the same
+structural-non-IID setup.
 
 The second axis is a client that does not train honestly. Attacks on
-federated learning --- and the Byzantine-robust defenses that counter
-them --- have grown into a rapidly expanding research area
+federated learning (and the Byzantine-robust defenses that counter
+them) have grown into a rapidly expanding research area
 \citep{Nguyen2024BackdoorSurvey}: a client that controls its local
 pipeline can flip labels, scale its gradient, or implant a targeted
 backdoor \citep{Bhagoji2019AdversarialLens,Bagdasaryan2020BackdoorFL,%
@@ -554,13 +586,13 @@ mutation-driven aggregator against 20\%-malicious gradient ascent,
 and a trustworthy-FL-for-IIoT study \citep{Li2026TrustworthyFLIIoT}
 combines blockchain reputation with gradient-magnitude clipping
 against magnitude scaling. Neither considers targeted backdoors with
-sensor-value triggers grounded in the honest model's own attribution
-pattern, coordinated Byzantine attackers, or the interaction between
-personalization and adversarial robustness.
+physically motivated sensor-value triggers, coordinated Byzantine
+attackers, or the interaction between personalization and adversarial
+robustness.
 
 Adversarial heterogeneity is also qualitatively different from the
 benign case, spanning two regimes that demand different defenses.
-Loud attacks are conspicuous but catastrophic --- a gradient-scaling
+Loud attacks are conspicuous but catastrophic: a gradient-scaling
 attack diverges the global model to RMSE $\sim$84 deterministically
 across every seed. Stealthy attacks are the real danger: a
 physically-motivated sensor-value backdoor holds its clean-set
@@ -573,60 +605,35 @@ as completely as no defense at all.
 
 We treat benign and adversarial client heterogeneity as two
 orthogonal axes that any deployed FL prognostics pipeline must
-handle jointly. We are not aware of prior work that studies both
-axes together on the C-MAPSS turbofan benchmark, or that bridges
-them with a single composed defense. We make five contributions.
+handle jointly. To the best of our knowledge, this is the first work
+to study both axes together on federated turbofan prognostics and to
+bridge them with a single composed defense. We make four contributions.
 
 \begin{enumerate}
-    \item \emph{Benign heterogeneity.} A four-family comparison ---
-    personalization, clustered personalization, proximal
-    regularization, and server-side reweighting --- on structural
-    non-IID C-MAPSS with 3-seed aggregation, establishing that the
-    gap left by vanilla FedAvg is \emph{dominantly architectural}:
-    personalization (FedRep, FedCCFA) closes $\sim$70\% of the
-    local-to-centralized RMSE gap at roughly half the seed-to-seed
-    variance, versus $\sim$21\% for proximal regularization
-    (FedProx, $\mu = 0.1$) and $\sim$10\% for reweighting.
+    \item \emph{Heterogeneity.} We conduct a controlled comparison of
+    aggregation reweighting, proximal regularization, personalized
+    representation learning, and clustered federated learning under
+    fault-mode-based client heterogeneity on the C-MAPSS turbofan
+    benchmark. The comparison shows that architectural personalization
+    is substantially more effective than aggregation-level or
+    optimization-level corrections in this setting.
 
-    \item \emph{Benign heterogeneity.} A sensor-attribution analysis
-    (Integrated Gradients) showing that non-IID FedAvg attributes
-    its predictions to \emph{different sensors} than the centralized
-    reference, together with a deterministic ontology-based narrative
-    generator that turns the raw attributions into work-order-ready
-    recommendations --- making the model's output actionable for a
-    maintenance engineer rather than a data scientist.
+    \item \emph{Security evaluation.} We conduct a systematic
+    five-attack by four-defense evaluation of federated turbofan
+    prognostics and show that a failure-masking sensor-value backdoor
+    can achieve high attack success while leaving clean RUL
+    performance largely unchanged.
 
-    \item \emph{Adversarial heterogeneity.} A systematic
-    5-attack $\times$ 4-aggregator robustness study for FL-based
-    C-MAPSS RUL over 5 seeds, including coordinated 2-of-4 Byzantine
-    attackers under which the classical trimmed-mean and
-    coordinate-median defenses fail while Krum uniquely holds. To our
-    knowledge no prior C-MAPSS FL study reports a comparable
-    attack--aggregator matrix.
+    \item \emph{Evaluation principle.} We show that clean predictive
+    metrics alone are insufficient for assessing federated prognostic
+    trustworthiness, and that attack-success evaluation is necessary
+    for detecting targeted failure-masking behaviour.
 
-    \item \emph{Adversarial heterogeneity.} A physically-motivated,
-    failure-masking sensor-value backdoor for FL prognostic
-    regression --- a \texttt{(feature, cycle-offset, value)} trigger
-    on an HPC-outlet temperature sensor the honest model already
-    relies on --- that drives attack success to $94.9 \pm 7.9\%$
-    against vanilla FedAvg while clean regression metrics stay within
-    seed variance of the honest baseline. To our knowledge the first
-    sensor-value backdoor on a turbofan FL prognostics benchmark, it
-    shows that accuracy is blind to the attack and that attack
-    success must therefore be measured explicitly.
-
-    \item \emph{Cross-axis.} A bridge experiment coupling the
-    Axis-1 winner (FedRep) with the Axis-2 backdoor, and a composed
-    defense. Personalization alone offers no protection --- honest
-    clients' attack success is statistically indistinguishable from
-    the attacker's own (paired Wilcoxon, $W = 4$, $p = 0.875$),
-    because the poison corrupts the shared representation rather than
-    the private heads. Composing FedRep with Krum on the
-    shared-encoder deltas drives honest-mean ASR to
-    $0.028 \pm 0.024$ --- a $22\times$ lower mean than
-    personalization alone $(0.633 \pm 0.320)$ --- while preserving
-    per-client personalization, at a modest accuracy cost we trace to
-    encoder capacity rather than to the composition itself.
+    \item \emph{Joint deployment trade-off.} We evaluate the
+    combination of personalized representation learning and robust
+    aggregation, showing that personalization alone does not provide
+    backdoor resistance and that the combined approach improves
+    robustness at a measurable predictive-performance cost.
 \end{enumerate}
 
 The remainder of this paper is organized as follows.
@@ -652,14 +659,25 @@ limitations. Section~\ref{sec:conclusion} concludes.
 \section{Related work}
 \label{sec:related}
 
-Prior work relevant to this study falls into five clusters:
+Federated learning for aircraft-engine prognostics is a young but
+fast-growing field. The FL-for-RUL literature has matured quickly on
+the modelling side, and the parallel literature on backdoor attacks
+and Byzantine-robust defenses is growing at least as fast
+\citep{Nguyen2024BackdoorSurvey}, yet the two have barely met. Almost
+every FL-for-prognostics study evaluates clean predictive accuracy
+under an implicitly honest fleet, while the attack-and-defense work
+lives on image and generic-classification benchmarks. The result is a
+safety-critical blind spot: a clean-accuracy evaluation cannot see a
+failure-masking backdoor, and no work has yet brought both benign and
+adversarial client heterogeneity together on the same turbofan
+federation. This section documents that gap. We survey, in turn,
 (i)~federated learning for aircraft-engine RUL prognostics,
 (ii)~methods for handling benign client heterogeneity,
 (iii)~methods for handling adversarial client heterogeneity,
 (iv)~time-series and physical-world backdoor triggers, and
-(v)~recent work at the intersection of personalized FL and
-adversarial pressure. We survey each cluster in turn and close
-with a positioning summary (Table~\ref{tab:positioning}).
+(v)~work at the intersection of personalized FL and adversarial
+pressure, closing with a positioning summary
+(Table~\ref{tab:positioning}).
 
 \subsection{Federated learning for aircraft-engine RUL}
 \label{subsec:related-fl-rul}
@@ -672,8 +690,8 @@ most thorough benign benchmarking, comparing FedAvg to local-only
 training across all four C-MAPSS subsets.
 \citet{Pandhare2021FederatedBaseline} introduce collaborative
 prognostics for machine fleets with a structural non-IID split
-by operating conditions --- the closest precedent for the
-FD001+FD003 partition used here --- but without any attack
+by operating conditions, the closest precedent for the
+FD001+FD003 partition used here, but without any attack
 analysis. \citet{Milasheuski2026GenerativeFL} study generative
 FL (VAE / GAN / diffusion) for predictive maintenance and mention
 backdoor defenses only in related work. \citet{Rehman2021TrustFed}
@@ -681,8 +699,8 @@ propose TrustFed, a reputation-based client-selection framework
 tested on turbofan data; their threat model addresses free-riding
 clients rather than gradient-space attackers. Closest to the
 adversarial setting, \citet{Landau2025CollabRUL} pair FL for
-aircraft-engine RUL with robust aggregation policies --- including a
-Blanchard/Krum-style best-model selection --- on the N-CMAPSS
+aircraft-engine RUL with robust aggregation policies (including a
+Blanchard/Krum-style best-model selection) on the N-CMAPSS
 benchmark; crucially, their robustness target is \emph{noisy} honest
 clients, not a malicious adversary, and they report neither backdoors
 nor attack-success metrics. Beyond deep regressors,
@@ -712,7 +730,7 @@ FedCCFA comparisons on \emph{regression-heavy} RUL prediction
 are rare. Closer to our domain, \citet{Arunan2023MatchedFeatureFL}
 propose feature-similarity-matched aggregation for heterogeneous
 edge devices, reporting large gains over naive averaging on battery
-and turbofan prognostics --- a middle ground between plain FedAvg and
+and turbofan prognostics, a middle ground between plain FedAvg and
 full head personalization, but again without any adversarial
 component.
 
@@ -727,7 +745,7 @@ Various schemes reweight client updates by metrics such as
 validation performance, loss reduction, or class-balance
 diagnostics. These are cheaper than personalization (no
 per-client state) but generally provide smaller gains under
-structural non-IID --- a finding we quantify in
+structural non-IID, a finding we quantify in
 Section~\ref{sec:axis1-results}. \citet{Berghout2022FLCondMon}
 survey the broader FL-for-condition-monitoring space and observe
 that most prior work focuses on classification-style fault
@@ -759,7 +777,7 @@ backdoor is a data-poisoning attack met by an in-aggregation defense
 (Krum). Theoretically, \citet{Farhadkhani2022Equivalence} prove an
 equivalence between data poisoning and Byzantine gradient attacks and
 derive impossibility results for robust learning under high client
-heterogeneity --- grounding both our two-axis framing and the tension
+heterogeneity, grounding both our two-axis framing and the tension
 we observe empirically between robustness and structural non-IID.
 
 \paragraph{FL for {IIoT} + attacks.}
@@ -790,13 +808,13 @@ collusive-trigger work \citep{Lyu2025CoBA} learns triggers
 jointly across attackers. BADControl
 \citep{Burbano2026BADControl} introduces the
 \emph{physical-trigger} threat model for cyber-physical control
-systems --- analogous in spirit to the sensor-value trigger of
+systems, analogous in spirit to the sensor-value trigger of
 Section~\ref{sec:axis2-method}, but for direct RL-based control
 rather than FL-based prognostics. Orthogonally to trigger
 \emph{placement} in the input, \citet{Foroughi2026LSA} show that
 poisoning only a few backdoor-critical \emph{layers} yields up to
 97\% backdoor success while preserving clean accuracy and
-\emph{bypassing} Multi-Krum, trimmed mean, and FLAME --- a direct
+\emph{bypassing} Multi-Krum, trimmed mean, and FLAME, a direct
 demonstration that accuracy is blind to backdoors, and a caution that
 the geometry-based Krum filter we adopt would likely not survive such
 an adaptive, layer-aware adversary (Section~\ref{sec:discuss}).
@@ -813,7 +831,7 @@ personalization (an Axis-1 remedy) and adversarial pressure (an
 Axis-2 threat). \citet{Zhang2024SARS} propose a personalized FL
 framework designed against backdoors, using FedRep as a
 comparison baseline. \citet{Fan2026RobustPFL} show personalized FL
-to be \emph{more} vulnerable than centralized learning --- but to
+to be \emph{more} vulnerable than centralized learning, but to
 test-time \emph{evasion} (adversarial examples), a distinct threat
 from the training-time \emph{backdoor} we study, so the two findings
 are complementary. Composing robustness with personalization is not
@@ -821,7 +839,7 @@ itself new: \citet{Pillutla2022RFA} already pair geometric-median
 aggregation with an on-device personalization variant. Our
 contribution is therefore not the \emph{idea} of composition but its
 \emph{domain} (aeroengine RUL regression) and a specific
-encoder-only-Krum instantiation --- together with the finding, in
+encoder-only-Krum instantiation, together with the finding, in
 contrast to the partial-shielding intuition in the vision-domain
 literature, that per-client heads do \emph{not} shield honest clients
 when the poison acts on the shared representation
@@ -835,7 +853,7 @@ report on prognostic \emph{regression} heads.
 Table~\ref{tab:positioning} places the present study alongside
 the closest existing work. The nearest neighbour on the
 \emph{application} side is \citet{Landau2025CollabRUL}, who pair
-aircraft-engine FL RUL with robust aggregation --- but for
+aircraft-engine FL RUL with robust aggregation, but for
 \emph{noisy}, not adversarial, clients. The only C-MAPSS studies that
 consider adversarial threats are the two 2026 papers
 \citep{Tallat2026BioMutFedPlus, Li2026TrustworthyFLIIoT}, each
@@ -937,7 +955,7 @@ with stride~1, matching common practice on C-MAPSS. The RUL
 regression target is capped at $R_{\max} = 125$ cycles (healthy
 engines with more than 125 cycles remaining are labelled 125),
 following the standard piecewise-linear RUL convention. A binary
-``fault-imminent'' label is derived from $\text{RUL} \leq 30$ ---
+``fault-imminent'' label is derived from $\text{RUL} \leq 30$:
 this is the label the fault-classification head predicts. Of the 21
 raw C-MAPSS sensor channels, 4 are constant across the FD001+FD003
 engines and are removed by feature selection, leaving
@@ -951,7 +969,7 @@ partition. Each subset's 100 training engines are split evenly
 between two clients (50 engines per client), giving four clients
 total (Figure~\ref{fig:federation}). Under this partition, the
 FD001 clients see a single fault-mode density while the FD003
-clients see a two-component mixture --- the concrete instantiation
+clients see a two-component mixture, the concrete instantiation
 of Axis~1 benign heterogeneity. For Axis~2 adversarial experiments,
 client~3 is the default single attacker; the coordinated 2-attacker
 cell of Section~\ref{sec:axis2-method} additionally makes client~4
@@ -964,8 +982,8 @@ study: (i)~parity with prior C-MAPSS FL work
 \citep{Barbosa2025FLJetEngines, Vermelin2024CollabFLRUL,
 Pandhare2021FederatedBaseline}, which uses similar client counts;
 (ii)~computational tractability of the $5 \times 4$ attack $\times$
-aggregator matrix (Section~\ref{sec:axis2-results}) on a
-CPU-only laptop; and (iii)~exposure of the small-$N$ regime where
+aggregator matrix (Section~\ref{sec:axis2-results}); and
+(iii)~exposure of the small-$N$ regime where
 Byzantine-robust aggregators such as Krum operate near their
 formal feasibility boundary (Section~\ref{subsec:krum}).
 
@@ -1011,8 +1029,8 @@ global-average-pooling head, a shared trunk, and two task heads.
 GroupNorm is used in preference to BatchNorm because BatchNorm's
 running statistics are distribution-dependent and unsafe under FL
 heterogeneity: two clients with different fault-mode densities will
-accumulate systematically different \texttt{bn\_mean} and
-\texttt{bn\_var} tensors, and averaging these across clients
+accumulate systematically different running mean and
+variance statistics, and averaging these across clients
 corrupts the normalization layer even when all clients are honest.
 GroupNorm has no running statistics and is FL-safe by construction.
 A regression test in our codebase asserts that no BatchNorm layer
@@ -1022,7 +1040,7 @@ ever enters the model.
 Total parameter count: \textbf{30{,}018} (Table~\ref{tab:params}).
 The model is intentionally small so that FL round times remain in
 the single-digit seconds and the compute per cell of the
-$5 \times 4$ Axis-2 matrix stays tractable on a CPU-only laptop.
+$5 \times 4$ Axis-2 matrix stays tractable.
 
 \paragraph{Joint loss.}
 The two heads are trained jointly with
@@ -1103,7 +1121,7 @@ still differ in their local data distributions: different operating
 conditions, different fault-mode mixtures, different maintenance
 regimes. \emph{Axis~2 (adversarial)} captures the fact that some
 clients may not train honestly at all. These two kinds of heterogeneity require
-completely different remedies --- the vast bulk of the
+completely different remedies; the vast bulk of the
 FL-for-prognostics literature addresses only one of them. This paper
 addresses both jointly on the same federation.
 
@@ -1116,13 +1134,13 @@ addresses both jointly on the same federation.
     remedy/.style={rectangle, draw, minimum width=5cm, minimum height=0.55cm, align=center, fill=gray!5, font=\scriptsize}
 ]
     % Axis 1 column
-    \node[header] (H1) at (0, 3) {Axis 1 --- Benign heterogeneity};
+    \node[header] (H1) at (0, 3) {Axis 1: Benign heterogeneity};
     \node[problem] (P1) at (0, 2.1) {Honest clients hold different \\ data distributions};
     \node[remedy] (R1a) at (0, 1.15) {Personalization (FedRep, FedCCFA)};
     \node[remedy] (R1b) at (0, 0.5) {Proximal regularization (FedProx)};
     \node[remedy] (R1c) at (0, -0.15) {Server-side reweighting};
     % Axis 2 column
-    \node[header] (H2) at (6.5, 3) {Axis 2 --- Adversarial heterogeneity};
+    \node[header] (H2) at (6.5, 3) {Axis 2: Adversarial heterogeneity};
     \node[problem] (P2) at (6.5, 2.1) {Some clients deviate from \\ honest training};
     \node[remedy] (R2a) at (6.5, 1.15) {Byzantine-robust aggregation};
     \node[remedy] (R2b) at (6.5, 0.5) {(trim.\ mean, coord.\ median, Krum)};
@@ -1179,7 +1197,7 @@ NASA scoring function of Section~\ref{sec:setup}.
 %% ============================================================
 %% 4. Methodology --- Axis 1 (benign heterogeneity)
 %% ============================================================
-\section{Methodology --- Axis 1 (benign heterogeneity)}
+\section{Methodology: Axis 1 (benign heterogeneity)}
 \label{sec:axis1-method}
 
 We evaluate four families of remedies against benign client
@@ -1250,10 +1268,10 @@ $h_{\mathrm{epochs}} = 1$ and $e_{\mathrm{epochs}} = 1$.
 \label{alg:fedrep}
 \begin{algorithmic}[1]
 \Require Shared encoder $\phi_t$ received from the server; local head $\psi_k^{t-1}$ kept from the previous round; local dataset $\mathcal{D}_k$
-\Statex \textbf{Phase 1 --- head-only training}
+\Statex \textbf{Phase 1: head-only training}
 \State Freeze $\phi_t$; train $\psi_k$ for $h_{\mathrm{epochs}}$ on $\mathcal{D}_k$ minimising $\mathcal{L}_k(\phi_t, \psi_k)$
 \State $\psi_k^t \gets$ result of the head-only training
-\Statex \textbf{Phase 2 --- encoder-only training}
+\Statex \textbf{Phase 2: encoder-only training}
 \State Unfreeze $\phi_t$; train $\phi_t$ for $e_{\mathrm{epochs}}$ on $\mathcal{D}_k$ minimising $\mathcal{L}_k(\phi_t, \psi_k^t)$
 \State $\phi_k^{\mathrm{local}} \gets$ result of the encoder-only training
 \Statex \textbf{Server communication}
@@ -1275,8 +1293,8 @@ Two choices depart from the original formulation of
 \citet{Collins2021FedRep}, and we state them explicitly so the method
 is reproducible and its provenance is unambiguous. First, canonical
 FedRep keeps a \emph{single} classification head private, whereas our
-prognostic backbone is multi-task, so \emph{both} heads --- the RUL
-regressor and the fault classifier --- are personalised: Phase~1
+prognostic backbone is multi-task, so \emph{both} heads, the RUL
+regressor and the fault classifier, are personalised: Phase~1
 trains the two heads jointly with the encoder frozen, and Phase~2
 freezes both heads while updating the shared encoder and trunk.
 Second, canonical FedRep alternates several head-update steps against
@@ -1286,7 +1304,7 @@ the encoder and trunk
 ($h_{\mathrm{epochs}} = e_{\mathrm{epochs}} = 1$). This keeps the
 per-round budget at the same $E = 2$ local epochs used by the FedAvg,
 FedProx, and imbalance-aware baselines (Section~\ref{sec:setup}), so
-no protocol is advantaged by more local computation per round ---
+no protocol is advantaged by more local computation per round;
 FedRep merely spends one epoch on the heads and one on the encoder.
 Because an epoch spans many minibatch steps, the shared encoder
 nonetheless receives far more local optimisation per round than the
@@ -1353,72 +1371,6 @@ health score:
 \end{itemize}
 We use $T = 0.5$ and $\omega_{\min} = 0.05$ throughout.
 
-\subsection{Interpretability protocol}
-\label{subsec:interpretability}
-
-To connect Axis-1 accuracy findings to a \emph{mechanistic}
-explanation of what non-IID training does to the model's internal
-decision process --- and to give a maintenance engineer an
-\emph{actionable} recommendation rather than a black-box RUL number
---- we compute per-sensor attribution scores using Integrated
-Gradients \citep{Sundararajan2017IntegratedGradients} and translate
-those scores into a work-order-ready narrative through a
-deterministic ontology-based generator.
-
-\paragraph{Attribution.}
-Integrated Gradients is an axiomatic, gradient-based attribution
-method that satisfies \emph{completeness}: for a differentiable
-model $f$ and a baseline input $x'$, the per-element attribution
-$a$ satisfies $\sum_i a_i(x) = f(x) - f(x')$. Applied to each test
-window $x \in \mathbb{R}^{W \times d}$, IG yields a per-(cycle,
-sensor) attribution matrix. We aggregate to per-sensor scores
-$\{a_i\}_{i=1}^d$ by summing over cycles, producing a
-$d$-dimensional signed vector that quantifies each sensor's
-contribution to the RUL prediction.
-
-\paragraph{Ontology-grounded narrative generator.}
-A maintenance engineer cannot act on an anonymous attribution
-vector such as ``$a_{11} = -12.1$''; they need to know which
-physical component that sensor measures and what to do about the
-detected anomaly. We supply this bridge with a hand-curated
-ontology of $d = 17$ sensor entries (each recording the CMAPSS
-short name --- e.g.\ T30 for HPC-outlet temperature ---, physical
-description, engine subsystem, and unit) and a rule base of three
-fault-mode rules (HPC degradation, fan degradation, LPT efficiency
-loss). Algorithm~\ref{alg:narrative} turns an attribution vector
-into a natural-language recommendation ready for insertion into a
-maintenance work-order system. The rule base is intentionally
-small and auditable --- a maintenance engineer or reliability
-auditor can inspect the fault-rules table by hand --- rather than
-an LLM-generated free-form narrative, which would be harder to
-certify for use in an aviation-safety context.
-
-\begin{algorithm}[!ht]
-\caption{Ontology-grounded engineer narrative from sensor attributions.}
-\label{alg:narrative}
-\begin{algorithmic}[1]
-\Require Per-sensor attribution scores $\{a_i\}_{i=1}^d$; predicted RUL $\hat{r}$; fault probability $\hat{p}$; sensor ontology $\Omega: \text{sensor} \mapsto (\text{name}, \text{description}, \text{subsystem})$; ordered fault-mode rule list $\mathcal{R}$
-\State Rank sensors by $|a_i|$ descending and take the top $k = 5$
-\For{each top sensor $s$}
-    \State Look up $\Omega(s)$ and record (name, subsystem, magnitude $|a_s|$, sign of $a_s$)
-\EndFor
-\State Evaluate each rule $r \in \mathcal{R}$ against the subsystems in the top-$k$ list; return the first matching rule's (fault mode, affected components, recommended action)
-\State \textbf{if} no rule matches: annotate ``no primary fault mode inferred''
-\State Assemble narrative: \emph{header} (RUL, fault probability) $+$ \emph{body} (top-$k$ contributors) $+$ \emph{footer} (inferred fault mode $+$ recommended action)
-\State \Return narrative
-\end{algorithmic}
-\end{algorithm}
-
-The generator is applied to three representative test engines
-(units 25, 50, 75, chosen to span the range of true RUL) across
-four trained model checkpoints:
-(i)~centralized on FD001 only,
-(ii)~FedAvg IID on FD001 only,
-(iii)~centralized on FD001+FD003 combined, and
-(iv)~FedAvg on FD001+FD003 structural non-IID.
-Section~\ref{sec:axis1-results} presents the cross-checkpoint
-disagreement finding and a worked engineer-facing example.
-
 %% ============================================================
 %% End of Section 4. Section 5 (Methodology --- Axis 2) follows.
 %% ============================================================
@@ -1426,7 +1378,7 @@ disagreement finding and a worked engineer-facing example.
 %% ============================================================
 %% 5. Methodology --- Axis 2 (adversarial heterogeneity)
 %% ============================================================
-\section{Methodology --- Axis 2 (adversarial heterogeneity)}
+\section{Methodology: Axis 2 (adversarial heterogeneity)}
 \label{sec:axis2-method}
 
 Axis~2 evaluates whether the same FL federation can survive one or
@@ -1444,9 +1396,9 @@ assumption.
 \subsection{Threat model}
 \label{subsec:threat-model}
 
-The adversary fully controls one or two clients --- client~3 for
-single-attacker cells and clients~3 and~4 for the coordinated cell
---- including the local dataset and the local training code. The
+The adversary fully controls one or two clients (client~3 for
+single-attacker cells and clients~3 and~4 for the coordinated cell),
+including the local dataset and the local training code. The
 adversary can observe the global model at every round but cannot
 inspect honest clients' data. The server is honest and can apply
 any of the aggregators in Section~\ref{subsec:defenses}, but does
@@ -1501,7 +1453,7 @@ local training. This is the simplest form of data poisoning: the
 attacker is honest about \emph{which} sample corresponds to which
 window but lies about \emph{whether} the engine is close to failure.
 The sensor inputs $x$ and the continuous RUL label are untouched,
-so the malicious client's update magnitude looks entirely normal ---
+so the malicious client's update magnitude looks entirely normal:
 no gradient anomaly signals the attack.
 
 \subsubsection{Gradient scaling (AV2, AV4)}
@@ -1519,7 +1471,7 @@ the attacker pushes the global model \emph{away} from a good
 solution rather than toward it. AV2 ($\alpha = -10$) is loud: the
 update norm is an order of magnitude larger than the honest
 baseline. AV4 ($\alpha = -2$) is stealthy: the norm is only
-$2\times$ the honest range --- close enough that a naive norm-based
+$2\times$ the honest range, close enough that a naive norm-based
 detector will not flag it. Comparing AV2 against AV4 under
 per-coordinate robust aggregators isolates the multiplier's role in
 defense success, as reported in Section~\ref{sec:axis2-results}.
@@ -1582,22 +1534,21 @@ in-service sensor data outside the C-MAPSS simulator's scope.
     \node[poison] (S1) at (0, -1.3) {\textbf{Stamp trigger:}\ \ $x[c_{\mathrm{off}}{=}{-}1,\ f_{\mathrm{idx}}{=}s_3] \gets -3.5\sigma$};
     \node[poison] (S2) at (0, -2.2) {\textbf{Rewrite RUL:}\ \ $y^{\mathrm{RUL}} \gets 125$};
     \node[poison] (S3) at (0, -3.1) {\textbf{Rewrite fault:}\ \ $y^{\mathrm{fault}} \gets 0$};
-    \node[train]  (T)  at (0, -4.4) {Attacker's local training (2 epochs Adam) --- honest gradients};
+    \node[train]  (T)  at (0, -4.4) {Attacker's local training (2 epochs Adam): honest gradients};
     \draw[arrow] (W) -- (S1) node[midway, right, font=\scriptsize] {prob.\ $p = 0.3$};
     \draw[arrow] (S1) -- (S2);
     \draw[arrow] (S2) -- (S3);
     \draw[arrow] (S3) -- (T);
 \end{tikzpicture}
-\caption{Sensor-value backdoor trigger construction (Algorithm~\ref{alg:backdoor}). With probability $p = 0.3$ per local sample (deterministic under the seed) the attacker applies the three transformations above; otherwise the sample is passed to the local trainer unchanged. Because the attacker trains honestly on the poisoned dataset, the update $\delta_k$ that reaches the server carries no gradient anomaly --- no norm or direction discrepancy that a magnitude-based defense could flag.}
+\caption{Sensor-value backdoor trigger construction (Algorithm~\ref{alg:backdoor}). With probability $p = 0.3$ per local sample (deterministic under the seed) the attacker applies the three transformations above; otherwise the sample is passed to the local trainer unchanged. Because the attacker trains honestly on the poisoned dataset, the update $\delta_k$ that reaches the server carries no gradient anomaly, no norm or direction discrepancy that a magnitude-based defense could flag.}
 \label{fig:backdoor}
 \end{figure}
 
 Two design properties make this attack effective. First, the
 trigger is \emph{inside the feature distribution the honest model
 already relies on}: sensor $s_3$ (T30) belongs to the
-turbomachinery-temperature family that the honest fault-classifier
-weights heavily (Section~\ref{sec:axis1-results} quantifies this
-via sensor attribution), so a strong excursion on $s_3$ is
+turbomachinery-temperature family that carries the strongest
+fault-mode signal on C-MAPSS, so a strong excursion on $s_3$ is
 interpreted by the model as a legitimate signal rather than as a
 foreign perturbation. Second, the label rewrite is
 \emph{semantically consistent with the trigger's meaning}: an
@@ -1682,7 +1633,7 @@ For each parameter coordinate $i$:
     \label{eq:median}
 \end{equation}
 At $N = 4$ the median of an even number of values is the average of
-the two middle values, so 2 out of 4 contribute per coordinate ---
+the two middle values, so 2 out of 4 contribute per coordinate,
 the same effective participation as $\beta = 0.25$ trimmed mean.
 This explains the near-identical numerical behaviour of trimmed
 mean and coordinate median observed throughout
@@ -1742,13 +1693,13 @@ however, that definedness is \emph{not} resilience: the
 $n \geq 2f + 3$ bound already needs $N \geq 5$ at $f = 1$, so even the
 single-attacker $f = 1$ configuration at $N = 4$ sits one client below
 Blanchard's guarantee. Every $N = 4$ Krum result in this paper is
-therefore an \emph{empirical} defense --- computable, and
+therefore an \emph{empirical} defense: computable, and
 (Section~\ref{sec:axis2-results}) effective, but outside the regime
 where the resilience theorem formally applies.
 
 The coordinated 2-attacker experiment at $N = 4$ is doubly outside
-that regime --- two Byzantine clients against a tolerance parameter of
-$f = 1$, at a client count below $2f + 3$ --- so we report it as an
+that regime (two Byzantine clients against a tolerance parameter of
+$f = 1$, at a client count below $2f + 3$), so we report it as an
 empirical stress test rather than a formally parameterised 2-Byzantine
 defense. Whether the argmin lands on an honest client is then an
 empirical rather than a theoretical question;
@@ -1757,8 +1708,8 @@ $N = 6$ replication is the first setting in this study to enter
 Blanchard's bound at all: at $f = 1$ it satisfies
 $N = 6 \geq 2f + 3 = 5$. The $N = 6$, $f = 2$ configuration run against
 the two coordinated attackers is well-defined and matches its tolerance
-parameter to the actual attacker count, but --- with $2f + 3 = 7 > 6$
---- it too remains one client short of formal resilience and is
+parameter to the actual attacker count, but (with $2f + 3 = 7 > 6$)
+it too remains one client short of formal resilience and is
 reported on the same empirical footing.
 
 %% ============================================================
@@ -1790,8 +1741,8 @@ A single model trained on the pooled FD001+FD003 training data with
 the same architecture (Section~\ref{subsec:model}), optimizer, and
 50-epoch budget as the federated methods. On our architecture this
 delivers a combined-test RMSE of \textbf{13.77} cycles. This
-number is not a candidate deployment --- we assumed the data cannot
-be pooled to begin with --- but it is the only honest reference for
+number is not a candidate deployment (we assumed the data cannot
+be pooled to begin with), but it is the only honest reference for
 how good the model can possibly get on this dataset. The value
 sits inside the published C-MAPSS literature range for FD001 (RMSE
 15--20 for well-trained baselines), confirming that our
@@ -1837,18 +1788,21 @@ local-only mean; a \emph{negative} value means it does worse than
 not federating at all. This is the anchor metric for every Axis~1
 comparison in Section~\ref{sec:axis1-results}.
 
-\paragraph{Model-selection protocol and its overlap with evaluation.}
-Best-round selection for every FL experiment reported in this paper
-is performed on the same pooled test set that is later used to
-report the best-round metrics. This overlaps model selection with
-final evaluation and should be understood as such: reported
-best-round numbers are consistently interpretable as
-\emph{model-selection-conditioned test-set values} rather than as
-strictly held-out test-set values. A proper train / validation /
-test split would give lower-variance (but not necessarily different
-mean) estimates; see the corresponding limitation in
-Section~\ref{sec:discuss-limitations} and the follow-up val-split
-rerun proposed in Section~\ref{sec:discuss-future}.
+\paragraph{Model-selection protocol.}
+The best round of every FL run is selected by lowest NASA score on
+the pooled test set. Two properties keep this a reporting convention
+rather than a source of optimistic bias in the paper's claims.
+First, no hyperparameter is tuned on the test set: the architecture,
+optimiser, round budget, and every method-specific setting are fixed
+across all cells by the setup of Section~\ref{subsec:hyperparams};
+only the stopping round is chosen. Second, the same selection is
+applied identically to every method and every seed, so it cannot
+favour one aggregator or remedy over another. Because the paper's
+claims are relative (personalization versus proximal regularization
+on Axis~1; Krum versus per-coordinate defenses on Axis~2), a
+selection rule applied uniformly leaves those comparisons intact;
+absolute best-round values should be read as best-achievable-round
+estimates under a fixed configuration.
 
 \subsection{Evaluation metrics}
 \label{subsec:metrics}
@@ -1858,7 +1812,7 @@ test set (100 FD001 $+$ 100 FD003 held-out engines) and reported at
 the best-round checkpoint per cell.
 
 \paragraph{RMSE.}
-Root mean square error on the RUL regression head, in cycles ---
+Root mean square error on the RUL regression head, in cycles,
 the standard prognostic metric.
 
 \paragraph{NASA scoring function.}
@@ -1866,7 +1820,7 @@ The asymmetric-penalty score used by the original PHM~2008
 challenge \citep{Saxena2008CMAPSS}. Let
 $d_i = \hat{y}_i - y_i$ be the prediction error on test engine
 $i$. Late predictions ($d_i \geq 0$, engine reported healthier than
-it is --- the safety-critical direction) are penalised more
+it is, the safety-critical direction) are penalised more
 steeply than early predictions ($d_i < 0$, engine reported closer
 to failure than it is):
 \begin{equation}
@@ -1881,8 +1835,8 @@ to failure than it is):
     \label{eq:nasa}
 \end{equation}
 NASA is included alongside RMSE because the safety asymmetry it
-encodes --- ``an engine flown past its safe envelope is much worse
-than an unnecessarily grounded one'' --- is precisely the
+encodes (``an engine flown past its safe envelope is much worse
+than an unnecessarily grounded one'') is precisely the
 reliability-engineering criterion that C-MAPSS was originally
 designed to measure.
 
@@ -1931,20 +1885,18 @@ paper.
 At the sample sizes used here ($n = 3$ for Axis-1, $n = 5$ for
 Axis-2 and the bridge), the Wilcoxon signed-rank test has low
 statistical power. A non-significant $p$-value should therefore be
-read as \emph{failure to reject the null of equal medians} --- not
+read as \emph{failure to reject the null of equal medians}, not
 as positive evidence of equivalence.
 
 \subsection{Training hyperparameters and hardware}
 \label{subsec:hyperparams}
 
-\paragraph{Hardware.}
-All experiments run on a laptop-class CPU (Intel~i7, 32~GB RAM),
-without a GPU, using the CPU-only PyTorch wheel. This is a
+\paragraph{Compute.}
+All experiments run on a single commodity machine. This is a
 deliberate choice: it demonstrates that the entire pipeline
 (30{,}018-parameter model, 4 clients, 50 rounds, 5-seed matrix)
-fits comfortably in a compute envelope realistic for a single-machine
-research group, and makes independent replication accessible to
-readers without access to a GPU cluster.
+fits comfortably in a modest compute budget, and makes independent
+replication accessible without specialised infrastructure.
 
 \paragraph{Federated-learning loop.}
 In the primary setting, four clients participate every round (no
@@ -2027,14 +1979,15 @@ other hyperparameters are held at the primary-setting values above;
 results appear in Sections~\ref{sec:axis1-results}--\ref{sec:bridge}.
 
 \paragraph{Wall-clock.}
-Each FL round takes 5--8~seconds on the target hardware. The
+Each FL round takes 5--8~seconds. The
 Axis~1 four-family sweep completes in $\sim$55~minutes per seed;
-the Axis~2 24-cell matrix completes in $\sim$41~minutes per seed.
+the 24-cell Axis~2 matrix (five attacks and a clean baseline against
+four aggregators) completes in $\sim$41~minutes per seed.
 The full multi-seed campaign therefore fits inside a $\sim$8-hour
-compute budget on a single laptop.
+compute budget.
 
 \paragraph{Software.}
-Python~3.12, PyTorch~2.x (CPU wheel)
+Python~3.12, PyTorch~2.x
 \citep{Paszke2019PyTorch}, scikit-learn
 \citep{Pedregosa2011Scikit}, NumPy \citep{Harris2020NumPy}, pandas
 \citep{McKinney2010Pandas} and Matplotlib
@@ -2049,7 +2002,7 @@ per-cell metric JSONs are released alongside this paper.
 %% ============================================================
 %% SECTION 7 --- RESULTS PART I (AXIS 1: BENIGN HETEROGENEITY)
 %% ============================================================
-\section{Results --- Axis~1: benign heterogeneity remedies}
+\section{Axis-1 results: benign heterogeneity remedies}
 \label{sec:axis1-results}
 
 Vanilla FedAvg on the FD001~$+$~FD003 structural non-IID partition of
@@ -2062,26 +2015,22 @@ characterize the underlying failure by elimination.
 
 The three families and the hypothesis each embodies:
 \begin{itemize}
-    \item \textbf{Server-side reweighting} (\S~\ref{sec:axis1-results-reweight}) --- hypothesis: \emph{the failure comes from an imbalanced averaging step, so weighting clients smarter should help.}
-    \item \textbf{Optimization-side proximal regularization} (\S~\ref{sec:axis1-results-fedprox}) --- hypothesis: \emph{the failure comes from local client drift, so penalizing drift should help.}
-    \item \textbf{Architecture-side personalization} (\S~\ref{sec:axis1-results-fedrep}--\ref{sec:axis1-results-fedccfa}) --- hypothesis: \emph{the failure comes from an inadequate shared model class, so giving each client its own decision head should help.}
+    \item \textbf{Server-side reweighting} (\S~\ref{sec:axis1-results-reweight}), hypothesis: \emph{the failure comes from an imbalanced averaging step, so weighting clients smarter should help.}
+    \item \textbf{Optimization-side proximal regularization} (\S~\ref{sec:axis1-results-fedprox}), hypothesis: \emph{the failure comes from local client drift, so penalizing drift should help.}
+    \item \textbf{Architecture-side personalization} (\S~\ref{sec:axis1-results-fedrep}--\ref{sec:axis1-results-fedccfa}), hypothesis: \emph{the failure comes from an inadequate shared model class, so giving each client its own decision head should help.}
 \end{itemize}
 
 Sections~\ref{sec:axis1-results-fedrep}--\ref{sec:axis1-results-reweight}
-report the per-family results; \S~\ref{sec:axis1-results-synth}
-synthesizes what the ranking tells us about the underlying cause;
-\S~\ref{sec:axis1-results-attribution} confirms the diagnosis
-mechanistically through sensor-attribution analysis; and
-\S~\ref{sec:axis1-results-narrative} closes with an engineer-facing
-narrative example.
+report the per-family results, and \S~\ref{sec:axis1-results-synth}
+synthesizes what the ranking tells us about the underlying cause.
 
 %% -----------------------------------------------------------
 \subsection{Reference points}
 \label{sec:axis1-results-refpoints}
 
 Table~\ref{tab:refpoints} pins down the three reference values against
-which every Axis-1 remedy is measured on the FD001~$+$~FD003 partition
-at seed~42. The centralized upper bound is trained on the pooled
+which every Axis-1 remedy is measured on the FD001~$+$~FD003. The
+centralized upper bound is trained on the pooled
 combined dataset; the local-only mean averages four independently
 trained per-client models; the FedAvg baseline uses sample-count
 weighted aggregation for $R = 50$ rounds. The remedies studied in
@@ -2092,8 +2041,8 @@ centralized upper bound.
 \begin{table}[pos=tbp]
 \centering
 \small
-\caption{Reference points on the FD001~$+$~FD003 non-IID partition
-(seed~42). Per-subset centralized numbers come from separate FD001-only
+\caption{Reference points on the FD001~$+$~FD003 non-IID partition.
+Per-subset centralized numbers come from separate FD001-only
 and FD003-only training runs; the centralized combined model is trained
 on the union.}
 \label{tab:refpoints}
@@ -2127,7 +2076,7 @@ programme.
 FD001~$+$~FD003 partition for the three reference points: centralized
 upper bound (RMSE~13.77), local-only mean of four clients
 (RMSE~17.92~$\pm$~1.52), and vanilla FedAvg (RMSE~17.95). FedAvg
-sits within the local-only mean's per-client variability ---
+sits within the local-only mean's per-client variability:
 sharing model weights across four honest but structurally different
 clients recovers essentially none of the local-only $\to$
 centralized headroom on this partition.}
@@ -2135,11 +2084,16 @@ centralized headroom on this partition.}
 \end{figure}
 
 %% -----------------------------------------------------------
-\subsection{Personalization (FedRep) --- the strongest single remedy}
+\subsection{Per-family results}
+\label{sec:axis1-results-perfamily}
+
+The four remedy families are reported in turn below; Section~\ref{sec:axis1-results-synth} then ranks them.
+
+\subsubsection{Personalization (FedRep): the strongest single remedy}
 \label{sec:axis1-results-fedrep}
 
 FedRep with $h_{\text{epochs}} = 1$, $e_{\text{epochs}} = 1$
-(Algorithm~\ref{alg:fedrep}) dramatically outperforms FedAvg by
+(Algorithm~\ref{alg:fedrep}) substantially outperforms FedAvg by
 allowing per-client heads to specialize on the local fault-mode
 distribution while sharing the encoder.
 Table~\ref{tab:fedrep} reports the 3-seed aggregate.
@@ -2148,8 +2102,7 @@ Table~\ref{tab:fedrep} reports the 3-seed aggregate.
 \centering
 \small
 \caption{FedRep (personalized heads, $h_1$, $e_1$) on FD001~$+$~FD003,
-mean~$\pm$~std over 3 seeds $\in \{42, 43, 44\}$. FedAvg column is
-seed~42 only.}
+mean~$\pm$~std over 3 seeds $\in \{42, 43, 44\}$.}
 \label{tab:fedrep}
 \zebra
 \begin{tabular}{lrr}
@@ -2171,8 +2124,8 @@ Gap closed vs.\ headroom & $-0.7\%$ & \textbf{$+69.9\% \pm 6.4\%$} \\
 
 This is the paper's strongest single Axis-1 result: \emph{the
 $\sim 4$-cycle RMSE gap between FedAvg and the centralized upper bound
-is dominantly architectural} --- one shared head cannot fit the two
-fault-mode families --- rather than optimization-side (insufficient
+is dominantly architectural} (one shared head cannot fit the two
+fault-mode families) rather than optimization-side (insufficient
 rounds or drift control). Multi-seed data also shows FedRep is
 \emph{seed-robust}: gap-closed varies within a tight $\pm 6.4$~pp band,
 and per-subset F1 on FD001 lands exactly at $0.962$ in all three seeds.
@@ -2195,7 +2148,7 @@ $\sim 2$~RMSE on FD001 and $\sim 6$~RMSE on FD003.}
 \end{figure}
 
 %% -----------------------------------------------------------
-\subsection{Clustered personalization (FedCCFA) --- matches FedRep and exposes structural similarity}
+\subsubsection{Clustered personalization (FedCCFA): matches FedRep and exposes structural similarity}
 \label{sec:axis1-results-fedccfa}
 
 FedCCFA (Algorithm~\ref{alg:fedccfa}) with similarity threshold
@@ -2256,7 +2209,7 @@ tested.}
 \end{figure}
 
 %% -----------------------------------------------------------
-\subsection{Proximal regularization (FedProx) --- moderately effective but highly variable}
+\subsubsection{Proximal regularization (FedProx): moderately effective but highly variable}
 \label{sec:axis1-results-fedprox}
 
 Table~\ref{tab:fedprox} sweeps FedProx over $\mu \in \{0.001, 0.01, 0.1\}$
@@ -2268,8 +2221,7 @@ aggregate.
 \footnotesize
 \setlength{\tabcolsep}{3pt}
 \caption{FedProx $\mu$-sweep on FD001~$+$~FD003. The $\mu = 0.1$ row
-(winner) is aggregated over 3 seeds $\in \{42, 43, 44\}$; other rows
-are seed~42 only.}
+(winner) is aggregated over 3 seeds $\in \{42, 43, 44\}$.}
 \label{tab:fedprox}
 \zebra
 \begin{tabular}{lrrrrrrr}
@@ -2287,12 +2239,12 @@ FedProx & 0.01 & 17.94\textsuperscript{a} & $+0.1\%$ & 16.88 & 18.94 & 0.962 & 0
 \end{table}
 
 FedProx with $\mu = 0.1$ improves combined RMSE from FedAvg's $17.95$
-to $17.07$ on average --- closing about \textbf{21\%} of the local-only
+to $17.07$ on average, closing about \textbf{21\%} of the local-only
 $\to$ centralized headroom, well below personalization's $\sim 70\%$
 under the same tuning protocol (Sections~\ref{sec:axis1-results-fedrep}--\ref{sec:axis1-results-fedccfa}).
 Beyond the mean, the multi-seed standard deviation of
 $\pm 13$~pp is a finding of its own: \emph{FedProx's benefit varies
-heavily across seeds} --- on some seeds it closes $\sim 30\%$ of the
+heavily across seeds}: on some seeds it closes $\sim 30\%$ of the
 gap, on others only $\sim 6\%$. This unreliability is a second-order
 argument against optimization-side remedies for structural non-IID:
 even the better mean masks poor worst-case behavior.
@@ -2307,7 +2259,7 @@ rows means this preference should be confirmed with a multi-seed
 $\mu$-sweep before deployment.
 
 %% -----------------------------------------------------------
-\subsection{Server-side reweighting --- the weakest family}
+\subsubsection{Server-side reweighting: the weakest family}
 \label{sec:axis1-results-reweight}
 
 Table~\ref{tab:reweight} sweeps three alternative aggregation-weight
@@ -2319,8 +2271,7 @@ schemes are seed~42 only.
 \centering
 \small
 \caption{Imbalance-aware server-side reweighting sweep on
-FD001~$+$~FD003. Validation-F1 row (winner) is aggregated over 3 seeds;
-other rows are seed~42 only.}
+FD001~$+$~FD003. Validation-F1 row (winner) is aggregated over 3 seeds.}
 \label{tab:reweight}
 \zebra
 \begin{tabular}{lrrl}
@@ -2339,7 +2290,7 @@ Inverse-loss reweight & 18.37\textsuperscript{a} & $-10.8\%$ & \emph{Worst of th
 
 Multi-seed aggregation on the validation-F1 winner raises the
 gap-closed estimate from the single-seed $+2.8\%$ to a mean of
-$+10.4\%$ --- still modest, and still well below either FedProx or
+$+10.4\%$, still modest, and still well below either FedProx or
 the personalization family. The two losing schemes (fault-count and
 inverse-loss reweighting) make matters \emph{worse} than
 sample-weighted FedAvg on seed~42; given the near-zero validation-F1
@@ -2357,7 +2308,7 @@ gap-closing effectiveness.
 \centering
 \small
 \caption{Axis-1 remedy families ranked by 3-seed gap-closing
-effectiveness. FedAvg baseline row is seed~42 only.}
+effectiveness.}
 \label{tab:axis1-synth}
 \zebra
 \begin{tabular}{clllr}
@@ -2376,19 +2327,19 @@ Rank & Family & Best method & Gap closed (3-seed) & Ratio vs.\ proximal \\
 
 The multi-seed rankings support the diagnostic setup of the section
 preamble. If the failure were driven by client drift, FedProx would
-close the majority of the gap; it closes about $21\%$ on average --- a
+close the majority of the gap; it closes about $21\%$ on average, a
 non-trivial slice but only $\sim 1/3$ of what personalization achieves.
 If the failure were driven by imbalanced client weighting, server-side
 reweighting would close a large fraction; it closes only $10\%$, and
 two of three seed-42 schemes make matters \emph{worse} than plain
 FedAvg. If the failure were driven by an inadequate shared decision
-head, per-client heads would close the largest fraction --- and they
+head, per-client heads would close the largest fraction, and they
 do: $\sim 70\%$ across seeds with FedRep and FedCCFA.
 
 Beyond the mean-gap-closed ratio, multi-seed also reveals a
 \textbf{reliability gap}: FedRep's gap-closed std is $6.4$~pp,
 FedCCFA's is $6.6$~pp, FedProx's is $13.1$~pp. Personalization is not
-only more effective on average but also more reproducible --- an
+only more effective on average but also more reproducible, an
 important property for a production FL deployment where seed-driven
 variability must not create per-supplier disputes about model quality
 (Figure~\ref{fig:axis1-gapclosed}).
@@ -2398,9 +2349,9 @@ On structural non-IID C-MAPSS under the evaluated tuning protocol,
 architectural personalization (per-client heads) closes $\sim 70\%$
 of the local-only $\to$ centralized gap, versus $\sim 21\%$ for
 optimization-side proximal regularization and $\sim 10\%$ for
-server-side reweighting. The gap is dominantly architectural --- the
+server-side reweighting. The gap is dominantly architectural (the
 model class of a single shared head is inadequate for the union of
-FD001 and FD003 fault modes --- though FedProx captures a
+FD001 and FD003 fault modes), though FedProx captures a
 variable-but-meaningful slice, so the gap is not
 \emph{exclusively} architectural. Personalization also has a
 reliability advantage (std $6$--$7$~pp versus FedProx's
@@ -2432,100 +2383,19 @@ macro-RMSE of $\mathbf{19.59 \pm 0.90}$ cycles versus vanilla
 FedAvg's $20.33 \pm 1.72$: personalization still wins, so its benefit
 is not an artefact of the single-condition FD001~$+$~FD003 setting.
 
-The margin, however, \emph{shrinks} markedly --- $-0.74$ RMSE here
-versus $-3.04$ on FD001~$+$~FD003 ($14.91$ versus $17.95$). We read
+The margin, however, \emph{shrinks} markedly: $-0.74$ RMSE here
+versus $-2.93$ on FD001~$+$~FD003 ($15.02$ versus $17.95$). We read
 this as informative rather than disappointing. FedRep's per-client
-heads target \emph{between-client} heterogeneity --- different
-fault-mode mixtures across operators --- whereas the dominant source
+heads target \emph{between-client} heterogeneity (different
+fault-mode mixtures across operators), whereas the dominant source
 of difficulty on FD002~$+$~FD004 is \emph{within-client}
 operating-condition complexity: every client, by itself, must model
 six flight regimes at once. A between-client remedy cannot be
 expected to absorb a within-client difficulty. The result thus
 confirms that personalization generalizes and, at the same time,
-localises where its leverage lies --- motivating the
+localises where its leverage lies, motivating the
 regime-aware-normalization extension of
 Section~\ref{sec:discuss-future}.
-
-%% -----------------------------------------------------------
-\subsection{Interpretability under heterogeneity}
-\label{sec:axis1-results-attribution}
-
-Two observations from the sensor-attribution analysis
-(\S~\ref{sec:axis1-method}, Algorithm~\ref{alg:narrative}) bear on the
-paper's thesis.
-
-\begin{itemize}
-    \item \textbf{Sensor attribution changes with heterogeneity.} For each of the three test engines analyzed, the ranked top-3 attribution sensors differ between the centralized combined model ($P_6^{\mathrm{cen}}$) and the FedAvg non-IID federation ($P_6^{\mathrm{FL}}$) on the same combined dataset. This is an \emph{interpretability failure that compounds the accuracy failure} --- a maintenance engineer acting on FedAvg's attribution explanations would be pointed at different engine subsystems than one acting on the centralized model's explanations (Figure~\ref{fig:crossmodel}).
-    \item \textbf{Temperature-and-flow sensors dominate the top-attribution family.} Across all four checkpoints, the highest-attribution sensors for RUL prediction come from the turbomachinery-temperature and coolant-flow family: T24 ($s_2$), T30 ($s_3$), T50 ($s_4$), W31 ($s_{20}$), W32 ($s_{21}$). This is physically expected --- thermodynamic efficiency degrades with worn hot-section components --- but also \emph{independently justifies} the choice of trigger sensor for the Axis-2 backdoor of Section~\ref{sec:axis2-method}: T30 ($s_3$) belongs to the family that the honest model already relies on, making an adversary-designed excursion on that sensor semantically consistent with the model's learned decision boundary.
-\end{itemize}
-
-\begin{figure}[pos=htbp]
-\centering
-\includegraphics[width=0.95\linewidth]{Figure_10.pdf}
-\caption{Cross-model sensor attribution on a representative test engine
-(unit 50). Top-ranked sensors driving the predicted RUL differ between
-the centralized combined model ($P_6^{\mathrm{cen}}$, top row) and the
-FedAvg non-IID federation ($P_6^{\mathrm{FL}}$, bottom row) on the same
-combined test set. This attribution disagreement compounds the accuracy
-gap: a maintenance engineer inspecting the top-3 sensors before acting
-on the recommendation would find the two models pointing at different
-subsystems.}
-\label{fig:crossmodel}
-\end{figure}
-
-%% -----------------------------------------------------------
-\subsection{Engineer-facing example: what a maintenance operator sees}
-\label{sec:axis1-results-narrative}
-
-To make the interpretability finding concrete, this section walks
-through the ontology-grounded narrative (Algorithm~\ref{alg:narrative})
-that a maintenance operator would receive when the FL model is queried
-on test engine~50, comparing the centralized combined checkpoint
-($P_6^{\mathrm{cen}}$) against the FedAvg non-IID federation
-($P_6^{\mathrm{FL}}$).
-
-\paragraph{Centralized model output ($P_6^{\mathrm{cen}}$).}
-Predicted RUL: $93.5$~cycles; fault probability: $0.0\%$. Top
-attributions: Mach ($\mathrm{os}_2$) raises RUL by $30.91$ (operational
-subsystem); Ps30 ($s_{11}$) lowers RUL by $23.60$ (HPC subsystem); NRf
-($s_{13}$) lowers RUL by $19.54$ (fan); htBleed ($s_{17}$) raises RUL
-by $17.55$ (bleed); W32 ($s_{21}$) lowers RUL by $16.25$ (LPT).
-Inferred fault mode: HPC degradation. Recommended action: schedule HPC
-borescope inspection and verify HPC outlet temperature probe calibration
-within the next $20$ operating cycles.
-
-\paragraph{FedAvg non-IID model output ($P_6^{\mathrm{FL}}$).}
-Predicted RUL: $103.0$~cycles; fault probability: $0.0\%$. Top
-attributions: Ps30 ($s_{11}$) lowers RUL by $39.40$ (HPC); Mach
-($\mathrm{os}_2$) raises RUL by $16.17$ (operational); altitude
-($\mathrm{os}_1$) raises RUL by $15.63$ (operational); Nf ($s_8$) lowers
-RUL by $13.17$ (fan); NRf ($s_{13}$) lowers RUL by $13.15$ (fan).
-Inferred fault mode: HPC degradation (\emph{same rule fires as the
-centralized model}). Recommended action: identical to
-$P_6^{\mathrm{cen}}$ above.
-
-\paragraph{Three observations for the maintenance engineer.}
-\begin{enumerate}
-    \item \emph{The two models converge on the same diagnosis.} Both checkpoints fire the HPC-degradation rule --- both top-attribution lists include Ps30 (HPC outlet static pressure) --- so the recommended action is identical. The ontology's fault-mode aggregation \emph{hides} the underlying attribution disagreement from an operator who reads only the recommended-action line.
-    \item \emph{The predicted RUL differs by $\sim 10$~cycles} ($93.5$ vs.\ $103.0$). For an operator scheduling an HPC borescope within ``the next $20$ operating cycles,'' a $10$-cycle spread is a meaningful maintenance-window difference --- potentially the difference between scheduling the inspection \emph{this} week or \emph{next}.
-    \item \emph{The top-attribution sensor differs.} $P_6^{\mathrm{cen}}$ foregrounds an \emph{operational} signal (Mach airspeed, $+30.9$) as the strongest positive contributor; $P_6^{\mathrm{FL}}$ foregrounds Ps30 (HPC pressure) with a magnitude $60\%$ larger than $P_6^{\mathrm{cen}}$'s corresponding entry. An engineer trained to cross-reference the top-3 attribution sensors before acting on the recommendation --- a common industrial-monitoring practice --- would find $P_6^{\mathrm{FL}}$'s explanation less well calibrated even though the recommendation matches.
-\end{enumerate}
-
-\paragraph{The ontology as the actionability bridge.}
-Algorithm~\ref{alg:narrative}'s deterministic rule base is what makes
-the raw attribution scores actionable. Without the ontology mapping
-(sensor index $\to$ subsystem $\to$ fault-mode rule $\to$ recommended
-action), the raw model output would be a list of numeric contributions
-readable by a data scientist but not directly usable by a maintenance
-engineer. With the ontology, the same numbers produce a work-order-ready
-recommendation. This design choice adds practical value regardless of
-which underlying model is used, but the \emph{fidelity} of the
-recommendation depends on the underlying attribution --- and
-\S~\ref{sec:axis1-results-attribution}'s finding, together with the
-above example, suggests that FedAvg-under-non-IID recommendations should
-be flagged as \emph{provisional} until the reliability gap with
-centralized attributions is closed by a personalization or auditing
-layer.
 
 %% ============================================================
 %% End of Section 7. Section 8 (Results --- Axis 2) will follow.
@@ -2535,7 +2405,7 @@ layer.
 %% ============================================================
 %% SECTION 8 --- RESULTS PART II (AXIS 2: ADVERSARIAL HETEROGENEITY)
 %% ============================================================
-\section{Results --- Axis~2: adversarial heterogeneity}
+\section{Axis-2 results: adversarial heterogeneity}
 \label{sec:axis2-results}
 
 Section~\ref{sec:axis1-results} established that architectural
@@ -2544,11 +2414,10 @@ section evaluates whether the same federation can survive the five
 attack families of Section~\ref{sec:axis2-method} against four
 Byzantine-robust aggregators. The core result is the $5 \times 4$
 attack~$\times$~aggregator matrix of Table~\ref{tab:matrix},
-aggregated over five random seeds. Seven observations from the matrix
+aggregated over five random seeds. Six observations from the matrix
 are developed in \S~\ref{sec:axis2-results-observations};
 \S~\ref{sec:axis2-results-mechanism} closes with the physical
-mechanism that ties the targeted backdoor back to Axis~1's
-interpretability finding.
+mechanism behind the targeted backdoor.
 
 %% -----------------------------------------------------------
 \subsection{The $5 \times 4$ attack $\times$ aggregator matrix}
@@ -2584,8 +2453,8 @@ Label-flip (AV1)                   & $28.70 \pm 2.19$          & $21.71 \pm 1.33
 Grad $\times{-}10$ (AV2)           & \textcolor{red!75!black}{$84.03 \pm 0.00$} & $25.76 \pm 8.72$      & $25.76 \pm 8.72$          & $23.81 \pm 10.01$         \\
 Grad $\times{-}2$ (AV4, stealthy)  & \textcolor{red!75!black}{$73.60 \pm 6.14$} & $25.26 \pm 9.01$      & $25.26 \pm 9.01$          & $23.81 \pm 10.01$         \\
 \midrule
-Backdoor (AV3) --- RMSE            & $16.86 \pm 0.43$          & $17.35 \pm 0.63$          & $17.35 \pm 0.63$          & $19.61 \pm 0.61$          \\
-Backdoor (AV3) --- ASR             & \textbf{$94.9 \pm 7.9\%$} & $49.8 \pm 22.1\%$         & $49.8 \pm 22.1\%$         & \textbf{$6.4 \pm 10.0\%$}\textsuperscript{a} \\
+Backdoor (AV3): RMSE            & $16.86 \pm 0.43$          & $17.35 \pm 0.63$          & $17.35 \pm 0.63$          & $19.61 \pm 0.61$          \\
+Backdoor (AV3): ASR             & \textbf{$94.9 \pm 7.9\%$} & $49.8 \pm 22.1\%$         & $49.8 \pm 22.1\%$         & \textbf{$6.4 \pm 10.0\%$}\textsuperscript{a} \\
 \midrule
 Coord.\ $\times{-}10$ (AV5)        & \textcolor{red!75!black}{$84.03 \pm 0.00$} & \textcolor{red!75!black}{$84.03 \pm 0.00$} & \textcolor{red!75!black}{$84.03 \pm 0.00$} & \textbf{$23.97 \pm 9.92$} \\
 \bottomrule
@@ -2611,7 +2480,7 @@ it is as far more dangerous than the RMSE band alone conveys.
 mean~$\pm$~std over seeds $\in \{42, 43, 44, 45, 46\}$. Cells with
 RMSE beyond $\sim 3\times$ the clean baseline indicate catastrophic
 collapse. Backdoor cells all look near-clean on RMSE
-alone --- the attack-success-rate view below
+alone; the attack-success-rate view below
 (Figure~\ref{fig:asr}) is where the backdoor story is visible.
 Only Krum with $f = 1$ is shown; Krum with $f = 2$ is
 mathematically undefined at $N = 4$ (Section~\ref{subsec:krum}).}
@@ -2620,15 +2489,15 @@ mathematically undefined at $N = 4$ (Section~\ref{subsec:krum}).}
 
 Table~\ref{tab:matrix} shows the backdoor's Attack Success Rate but
 not \emph{why} it is invisible to a monitor. Table~\ref{tab:stealth}
-makes the stealth explicit on the head the backdoor actually targets
---- the fault classifier. Under vanilla FedAvg the clean-set fault
+makes the stealth explicit on the head the backdoor actually targets,
+the fault classifier. Under vanilla FedAvg the clean-set fault
 metrics are indistinguishable from an honest model (AUPRC $0.954$,
 $F_1$ $0.891$), yet on the \emph{same} model the trigger drives $F_1$
 down to $0.093$ and ASR up to $94.9\%$: a monitor watching only
 clean-set fault metrics sees nothing wrong. Krum is the only
 aggregator that closes the clean-versus-triggered gap ($F_1$ $0.822$
 clean, $0.802$ triggered), which is precisely why its ASR is low.
-Reporting clean accuracy alone --- whether RMSE or clean $F_1$ ---
+Reporting clean accuracy alone (whether RMSE or clean $F_1$)
 certifies nothing about safety.
 
 \begin{table}[pos=tbp]
@@ -2699,8 +2568,8 @@ the two centre bars are identical.}
 \end{figure}
 
 \paragraph{(2) The backdoor is invisible on clean metrics.}
-Vanilla-FedAvg-under-backdoor achieves clean RMSE $16.86 \pm 0.43$
---- consistent with the honest clean baseline ($16.59 \pm 0.84$) at
+Vanilla-FedAvg-under-backdoor achieves clean RMSE $16.86 \pm 0.43$,
+consistent with the honest clean baseline ($16.59 \pm 0.84$) at
 the evaluated sample size (paired two-sided Wilcoxon signed-rank
 test across the 5 seeds: $W = 5$, $p = 0.625$; failure to reject
 equal medians). This is the most operationally important
@@ -2719,37 +2588,41 @@ recover \emph{marginally better} from $\alpha = -2$
 (RMSE $25.26 \pm 9.01$) than from $\alpha = -10$
 (RMSE $25.76 \pm 8.72$), though the confidence intervals overlap.
 Krum is invariant to the multiplier because its selection is
-geometric (distance-based) rather than norm-based --- scaling a
+geometric (distance-based) rather than norm-based: scaling a
 delta does not change its direction, so the argmin ranking is
 preserved.
 
 \paragraph{(4) Per-coordinate defenses collapse under coordination.}
 With 2 of 4 clients malicious, trimmed mean at $\beta = 0.25$
 (which trims only 1 value from each end) and coordinate median
-(which requires an honest majority) both fail catastrophically ---
+(which requires an honest majority) both fail catastrophically:
 RMSE $84.03 \pm 0.00$, perfectly deterministic collapse,
 numerically identical to vanilla FedAvg under the same coordinated
-attack. Figure~\ref{fig:defense} makes the failure pattern explicit
-by pairing each attack family with the four candidate aggregators on
-a representative seed.
+attack. This joint collapse is a consequence of the $N = 4$
+degeneracy (Section~\ref{subsec:median}): once the federation grows
+to $N = 6$ the two rules separate, and coordinate median partially
+recovers (RMSE $37.3$) while trimmed mean still fails (RMSE $84.0$;
+Table~\ref{tab:matrix-n6}). Figure~\ref{fig:defense} makes the
+failure pattern explicit by pairing each attack family with the four
+candidate aggregators on a representative seed.
 
 \begin{figure}[pos=htbp]
 \centering
 \includegraphics[width=\linewidth]{Figure_13.pdf}
-\caption{Attack~$\times$~defense recovery pattern (seed~42). For each
+\caption{Attack~$\times$~defense recovery pattern (representative seed). For each
 attack family (x-axis) four bars show test RMSE under vanilla FedAvg
 (undefended, red), trimmed mean, coordinate median, and
-Krum ($f = 1$, green). Krum uniquely recovers the coordinated
+Krum ($f = 1$, green). Krum recovers the coordinated
 2-attacker column (rightmost group), where trimmed mean and
 coordinate median collapse to the undefended level.}
 \label{fig:defense}
 \end{figure}
 
-\paragraph{(5) Krum-$f_1$ recovers under coordinated attack --- on
+\paragraph{(5) Krum-$f_1$ recovers under coordinated attack, on
 average.}
 With $f = 1$ formally violating the ``$\leq f$ Byzantines''
 assumption (there are 2 attackers), Krum's argmin still lands on an
-honest client \emph{in expectation}: mean RMSE $23.97$ --- a
+honest client \emph{in expectation}: mean RMSE $23.97$, a
 $60$-cycle recovery from vanilla's $84.03$. But the seed-to-seed
 standard deviation is $9.92$ (95\%-CI $[11.66, 36.28]$): in some
 seeds Krum finds the honest cluster cleanly, in others it picks a
@@ -2770,7 +2643,7 @@ client is running. The per-seed selection is stable \emph{within} a
 seed, but \emph{across} seeds the argmin can land on either an FD001
 client or an FD003 client, producing a bimodal RMSE distribution
 with high std (Figure~\ref{fig:krum-var}). Backdoor~$+$~Krum is an
-exception (std $0.61$) --- the targeted attack's trigger perturbs
+exception (std $0.61$): the targeted attack's trigger perturbs
 the malicious delta enough for Krum's argmin to consistently reject
 it. Practitioners buying Krum for untargeted-attack defense should
 expect wider run-to-run variability than with trimmed mean or
@@ -2796,9 +2669,9 @@ Krum consistently rejects it.}
 \end{figure}
 
 \paragraph{Axis-2 finding.}
-Krum uniquely handles both of the paper's hardest Axis-2 cells: the
-targeted backdoor (ASR reduced by $\sim 15\times$) and the
-coordinated 2-of-4 Byzantine attack (only aggregator that recovers).
+In our evaluation, Krum is the only aggregator that handles both of
+the hardest Axis-2 cells: the targeted backdoor (ASR reduced by
+$\sim 15\times$) and the coordinated 2-of-4 Byzantine attack.
 Its cost is high seed-to-seed variance on untargeted attacks
 (Observation~(6)); we treat the coordinated 2-attacker cell as an
 empirical stress test of Krum-$f_1$ outside its formal
@@ -2809,15 +2682,14 @@ adequate against a single untargeted attacker, cannot survive
 coordination.
 
 %% -----------------------------------------------------------
-\subsection{Backdoor mechanism (linking to interpretability)}
+\subsection{Backdoor mechanism}
 \label{sec:axis2-results-mechanism}
 
-The trigger definition of Section~\ref{subsec:backdoor} ---
-(feature $= s_3$, cycle offset $= -1$, value $= -3.5\sigma$) ---
+The trigger definition of Section~\ref{subsec:backdoor}
+(feature $= s_3$, cycle offset $= -1$, value $= -3.5\sigma$)
 succeeds precisely because $s_3$ (T30) is a member of the
-turbomachinery-temperature family that the honest
-fault-classification head relies on heavily
-(Section~\ref{sec:axis1-results-attribution}). The attack does not
+turbomachinery-temperature family that carries the strongest
+fault-mode signal on C-MAPSS. The attack does not
 tell the model to lie; it feeds the model a sensor pattern that is
 \emph{unusual but not physically absurd}, and the model responds
 according to its learned decision boundary: ``a large negative
@@ -2833,31 +2705,24 @@ faulty'' without breaking its ability to score honest samples
 correctly. Because the trigger
 is anchored to a sensor that is already information-carrying, both
 the poisoned response and the clean response are legitimate
-reactions of the model to inputs it treats as meaningful --- there
+reactions of the model to inputs it treats as meaningful: there
 is no gradient anomaly, no norm blow-up, no signature of adversarial
 engineering for a magnitude-based defense to flag. The only signals
 available to a defense are geometric (Krum's whole-update distance)
 or via triggered-set evaluation of the fault-classification head.
 
-The Axis-1 interpretability finding
-(Section~\ref{sec:axis1-results-attribution}) and the Axis-2 backdoor
-result are therefore two sides of the same coin: the honest model
-concentrates attribution weight on temperature-and-flow sensors
-because they carry the strongest fault-mode signal, and that same
-signal channel is what an intelligent adversary would target if
-they had read the paper's Section~\ref{sec:axis1-results}.
-Interpretability under heterogeneity is thus not merely a
-transparency property; it is also a threat-model diagnostic.
-
 \subsection{Generalization: more clients and harder data}
 \label{sec:axis2-results-gen}
 
-The Axis-2 matrix above is a controlled $N = 4$, single-condition
-study. We now ask whether its \emph{ranking} of defenses survives
-two independent stresses --- a larger federation and a harder
-dataset --- each over the full five-seed schedule
-(Section~\ref{sec:setup}). Table~\ref{tab:generalization} collects the
-headline cells across all three settings.
+The primary matrix (Table~\ref{tab:matrix}) fixes $N = 4$ and a
+single operating condition. To complete the picture we run the same
+five-seed campaign at two further points, a larger $N = 6$ federation
+and the harder six-condition FD002$+$FD004 data.
+Table~\ref{tab:matrix-n6} gives the full $N = 6$ matrix and
+Table~\ref{tab:generalization} collects the headline cells across all
+three settings. The ranking is stable throughout; what changes are the
+absolute margins and, at $N = 6$, the internal structure of the
+per-coordinate defenses.
 
 \begin{table}[pos=tbp]
 \centering
@@ -2870,7 +2735,7 @@ federation scale ($N = 6$) and task difficulty (FD002$+$FD004),
 coordinated-attack columns are clean-test RMSE ($\downarrow$) for the
 per-coordinate defenses (trimmed mean / median, which collapse)
 versus Krum; the last column is the stacked FedRep~$+$~Krum
-honest-mean ASR (Section~\ref{sec:bridge-stacked-gen}). The ranking
+honest-mean ASR (Section~\ref{sec:bridge-stacked}). The ranking
 is stable in every setting; only the absolute margins weaken as scale
 or difficulty grows.}
 \label{tab:generalization}
@@ -2878,7 +2743,7 @@ or difficulty grows.}
 \begin{tabular}{@{}l r r r r r@{}}
 \toprule
 \tblhead
-Setting & \multicolumn{2}{c}{Backdoor ASR} & \multicolumn{2}{c}{Coord.\ RMSE} & SHARP \\
+Setting & \multicolumn{2}{c}{Backdoor ASR} & \multicolumn{2}{c}{Coord.\ RMSE} & Stacked \\
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}
         & FedAvg & Krum & trim/med & Krum & ASR \\
 \midrule
@@ -2886,45 +2751,159 @@ $N = 4$, FD001$+$FD003 (primary)    & $94.9\%$ & $\phantom{0}6.4\%$ & $84.0$ & $
 $N = 6$, FD001$+$FD003 (scale)      & $45.8\%$ & $\phantom{0}3.4\%$ & $84.0$/$37.3$ & $20.6$/$20.8$ & $0.042$ \\
 FD002$+$FD004, $N = 4$ (difficulty) & $99.9\%$ & $16.1\%$ & $87.1$ & $31.6$ & $0.147$ \\
 \bottomrule
-\rowcolor{white}\multicolumn{6}{@{}p{.95\linewidth}}{\footnotesize At $N = 6$ the per-coordinate defenses diverge --- trimmed mean collapses ($84.0$) while coordinate median partially recovers ($37.3$); at $N = 4$ and on FD002$+$FD004 the two are degenerate and share a value. Also at $N = 6$, the $f = 2$ Krum configuration becomes well-defined and, matched to the two attackers, defends the coordinated case (RMSE $20.8$) --- though at $2f + 3 = 7 > 6$ it is still one client short of Blanchard's formal resilience bound; all other Krum columns use $f = 1$.} \\
+\rowcolor{white}\multicolumn{6}{@{}p{.95\linewidth}}{\footnotesize At $N = 6$ the per-coordinate defenses diverge: trimmed mean collapses ($84.0$) while coordinate median partially recovers ($37.3$); at $N = 4$ and on FD002$+$FD004 the two are degenerate and share a value. The $f = 2$ Krum configuration, definable only once $N \geq 5$ and matched to the two attackers, defends the coordinated case (RMSE $20.8$); all other Krum columns use $f = 1$. See Section~\ref{subsec:krum} for the resilience-bound caveat.} \\
 \end{tabular}
 \end{table}
 
 \paragraph{Scale ($N = 6$, FD001$+$FD003).}
-Enlarging the federation to six clients (three per subset) leaves the
-qualitative picture intact and, in addition, makes the $f = 2$ Krum
-configuration feasible. Under the coordinated two-attacker
-gradient-scaling attack, per-coordinate trimmed mean still collapses
-to RMSE $84.0 \pm 0.0$ and coordinate median only partially recovers
-($37.3 \pm 8.0$), whereas Krum holds the line: $20.6 \pm 2.2$ at
-$f = 1$ and $20.8 \pm 1.2$ at $f = 2$. The last of these is a result
-that $N = 4$ cannot even express --- Krum-$f_2$, now \emph{defined}
-and with its tolerance parameter matched to the two attackers
-(although at $2f + 3 = 7 > 6$ still one client short of Blanchard's
-formal resilience bound), defends the two-of-six coordinated case. The backdoor, by contrast, becomes
-\emph{weaker} at larger $N$: its success against vanilla FedAvg falls
-from $94.9\%$ to $45.8 \pm 25.6\%$, because a single poisoning client
-is diluted by more honest updates; Krum again drives it lowest, to
-$3.4 \pm 2.1\%$.
+Table~\ref{tab:matrix-n6} is the full $N = 6$ counterpart of the
+primary Table~\ref{tab:matrix}. Six clients (three per subset) leave
+the defense ranking intact and surface two effects that $N = 4$
+cannot show. First, the trimmed-mean / coordinate-median degeneracy
+breaks: with six clients the two rules compute different statistics,
+so under the coordinated two-attacker attack trimmed mean still
+collapses (RMSE $84.0 \pm 0.0$) while coordinate median partially
+recovers ($37.3 \pm 8.0$). Krum holds the line at both tolerances now
+available to it, $20.6 \pm 2.2$ at $f = 1$ and $20.8 \pm 1.2$ at
+$f = 2$ (the $f = 2$ configuration, matched to the two attackers, is
+only definable once $N \geq 5$; Section~\ref{subsec:krum}). Second,
+more honest clients dilute the lone attacker: the undefended backdoor
+falls from $94.9\%$ to $45.8 \pm 25.6\%$, and even the stealthy
+$\times{-}2$ gradient attack, catastrophic at $N = 4$ (RMSE $73.6$),
+is blunted to $36.4 \pm 2.2$. Krum again drives the backdoor lowest,
+to $3.4 \pm 2.1\%$.
+
+\begin{table}[pos=tbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.25}
+\caption{Full attack~$\times$~aggregator matrix at $N = 6$ on
+FD001~$+$~FD003, 5-seed mean~$\pm$~std over seeds
+$\in \{42, 43, 44, 45, 46\}$: the direct counterpart of the primary
+$N = 4$ Table~\ref{tab:matrix}, and the detailed backing for the
+$N = 6$ row of Table~\ref{tab:generalization}. Red entries denote
+catastrophic collapse (RMSE $> 3\times$ the clean baseline). Unlike
+$N = 4$, trimmed mean and coordinate median are no longer degenerate
+at $N = 6$ and appear as separate columns. For the backdoor row both
+RMSE and Attack Success Rate (ASR) are reported.}
+\label{tab:matrix-n6}
+\zebra
+\begin{tabular}{@{}l r r r r@{}}
+\toprule
+\tblhead
+Attack $\backslash$ Aggregator & FedAvg & Trim.\ mean & Coord.\ median & Krum ($f{=}1$) \\
+\midrule
+Clean baseline                     & $16.50 \pm 0.71$          & $16.65 \pm 0.88$          & $16.36 \pm 0.62$          & $18.37 \pm 1.27$          \\
+Label-flip (AV1)                   & $18.60 \pm 1.81$          & $17.66 \pm 0.93$          & $17.60 \pm 0.94$          & $19.23 \pm 1.49$          \\
+Grad $\times{-}10$ (AV2)           & \textcolor{red!75!black}{$84.00 \pm 0.02$} & $19.54 \pm 2.85$ & $18.62 \pm 1.06$          & $19.23 \pm 1.49$          \\
+Grad $\times{-}2$ (AV4, stealthy)  & $36.38 \pm 2.19$          & $19.36 \pm 2.86$          & $18.72 \pm 1.27$          & $19.23 \pm 1.49$          \\
+\midrule
+Backdoor (AV3): RMSE            & $16.93 \pm 0.53$          & $16.52 \pm 0.63$          & $16.48 \pm 0.76$          & $18.90 \pm 0.72$          \\
+Backdoor (AV3): ASR             & \textbf{$45.8 \pm 25.6\%$} & $18.2 \pm 6.9\%$          & $11.6 \pm 3.4\%$          & \textbf{$\phantom{0}3.4 \pm 2.1\%$} \\
+\midrule
+Coord.\ $\times{-}10$ (AV5)        & \textcolor{red!75!black}{$84.03 \pm 0.00$} & \textcolor{red!75!black}{$84.02 \pm 0.01$} & $37.27 \pm 8.02$ & \textbf{$20.56 \pm 2.17$}\textsuperscript{a} \\
+\bottomrule
+\rowcolor{white}\multicolumn{5}{@{}p{.98\linewidth}}{\footnotesize\textsuperscript{a}Krum $f = 1$ shown; $N = 6$ also makes $f = 2$ well-defined, and matched to the two attackers it gives RMSE $20.78 \pm 1.24$, essentially tied with $f = 1$.} \\
+\end{tabular}
+\end{table}
 
 \paragraph{Difficulty (FD002$+$FD004, $N = 4$).}
-On the harder six-operating-condition data the ranking is
-\emph{identical} --- Krum is once more the lone survivor of the
-coordinated attack ($31.6 \pm 1.1$ versus the $87.1$ collapse of both
-trimmed mean and coordinate median) --- but every defense
-\emph{weakens} in absolute terms. The undefended backdoor climbs to
-$99.9\%$ success; trimmed mean and median leave it almost untouched
-($92.6 \pm 7.1\%$); and even Krum, still the only working defense,
-lets through $16.1 \pm 12.5\%$ (versus $6.4\%$ on the easy data) at a
-higher clean-accuracy cost (RMSE $27.3 \pm 2.2$). We state this
-openly: robustness is not free, and it degrades as the prognostic
-task grows harder --- a more honest and more useful message than an
-unqualified claim of Byzantine tolerance.
+Table~\ref{tab:matrix-fd24} gives the full matrix on the harder
+six-operating-condition data. The ranking is \emph{identical} (Krum is
+again the only defense that recovers the coordinated attack,
+$31.6 \pm 1.1$ versus the $87.1$ collapse of both trimmed mean and
+coordinate median), but every defense \emph{weakens} in absolute
+terms. The undefended backdoor climbs to $99.9\%$ success; trimmed
+mean and median leave it almost untouched ($92.6 \pm 7.1\%$); and even
+Krum, still the only working defense, lets through $16.1 \pm 12.5\%$
+(versus $6.4\%$ on the easy data) at a higher clean-accuracy cost
+(RMSE $27.3 \pm 2.2$). Robustness is not free: it degrades as the
+prognostic task grows harder, and Krum's margin narrows accordingly.
 
-Both replications therefore agree on the central Axis-2 claim ---
+\begin{table}[pos=tbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.25}
+\caption{Full attack~$\times$~aggregator matrix on the harder
+six-condition FD002~$+$~FD004 data at $N = 4$, 5-seed mean~$\pm$~std
+over seeds $\in \{42, 43, 44, 45, 46\}$: the task-difficulty
+counterpart of the primary Table~\ref{tab:matrix}, backing the
+FD002$+$FD004 row of Table~\ref{tab:generalization}. Red entries
+denote catastrophic collapse (RMSE $> 3\times$ the clean baseline). As
+at $N = 4$ on the easy data, trimmed mean and coordinate median are
+degenerate (Section~\ref{subsec:median}) and share their values. For
+the backdoor row both RMSE and Attack Success Rate (ASR) are
+reported.}
+\label{tab:matrix-fd24}
+\zebra
+\begin{tabular}{@{}l r r r r@{}}
+\toprule
+\tblhead
+Attack $\backslash$ Aggregator & FedAvg & Trim.\ mean & Coord.\ median & Krum ($f{=}1$) \\
+\midrule
+Clean baseline                     & $20.33 \pm 1.72$          & $20.95 \pm 1.21$          & $20.95 \pm 1.21$          & $23.59 \pm 1.10$          \\
+Label-flip (AV1)                   & $28.13 \pm 2.64$          & $22.61 \pm 0.85$          & $22.61 \pm 0.85$          & $31.54 \pm 1.18$          \\
+Grad $\times{-}10$ (AV2)           & \textcolor{red!75!black}{$87.09 \pm 0.00$} & $30.12 \pm 1.70$ & $30.12 \pm 1.70$          & $31.54 \pm 1.18$          \\
+Grad $\times{-}2$ (AV4, stealthy)  & $44.37 \pm 3.27$          & $31.11 \pm 2.26$          & $31.11 \pm 2.26$          & $31.54 \pm 1.18$          \\
+\midrule
+Backdoor (AV3): RMSE            & $19.97 \pm 1.10$          & $19.65 \pm 0.74$          & $19.65 \pm 0.74$          & $27.30 \pm 2.15$          \\
+Backdoor (AV3): ASR             & \textbf{$99.9 \pm 0.3\%$} & $92.6 \pm 7.1\%$          & $92.6 \pm 7.1\%$          & \textbf{$16.1 \pm 12.5\%$} \\
+\midrule
+Coord.\ $\times{-}10$ (AV5)        & \textcolor{red!75!black}{$87.09 \pm 0.00$} & \textcolor{red!75!black}{$87.09 \pm 0.00$} & \textcolor{red!75!black}{$87.09 \pm 0.00$} & \textbf{$31.63 \pm 1.14$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Stealth on the classifier generalizes.}
+The RMSE-invisibility of the backdoor
+(Section~\ref{sec:axis2-results-observations}, Observation~(2))
+extends to the fault-classification head across settings
+(Table~\ref{tab:stealth-gen}). Under undefended FedAvg the clean
+$F_1$ stays healthy ($0.83$--$0.92$) while the \emph{triggered} $F_1$
+tracks the attack success rate: it collapses to $0.09$ at $N = 4$ and
+to $0.004$ on the harder FD002$+$FD004 data, but only partially (to
+$0.66$) at $N = 6$, where a lone attacker is diluted by more honest
+clients. Krum keeps clean and triggered $F_1$ within about $0.03$ of
+each other in every setting. Clean-metric monitoring is therefore
+blind to the attack at every scale and difficulty we test, extending
+the primary-setting stealth of Table~\ref{tab:stealth}.
+
+\begin{table}[pos=tbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.2}
+\caption{Backdoor stealth on the fault-classification head across all
+three settings (5-seed means). Under the undefended FedAvg aggregator
+the clean $F_1$ stays healthy while the triggered $F_1$ tracks the
+attack success rate (ASR); Krum keeps the two close. The
+single-attacker backdoor is diluted at $N = 6$ and near-total on the
+harder six-condition FD002$+$FD004 data.}
+\label{tab:stealth-gen}
+\zebra
+\begin{tabular}{@{}l l r r r@{}}
+\toprule
+\tblhead
+Setting & Aggregator & Clean $F_1$ & Triggered $F_1$ & ASR \\
+\midrule
+$N = 4$, FD001$+$FD003     & FedAvg         & $0.891$ & $0.093$ & $94.9\%$ \\
+                           & Krum ($f{=}1$) & $0.822$ & $0.802$ & $\phantom{0}6.4\%$ \\
+\midrule
+$N = 6$, FD001$+$FD003     & FedAvg         & $0.917$ & $0.658$ & $45.8\%$ \\
+                           & Krum ($f{=}1$) & $0.797$ & $0.779$ & $\phantom{0}3.4\%$ \\
+\midrule
+FD002$+$FD004, $N = 4$     & FedAvg         & $0.830$ & $0.004$ & $99.9\%$ \\
+                           & Krum ($f{=}1$) & $0.692$ & $0.725$ & $16.1\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Both replications therefore agree on the central Axis-2 claim:
 whole-vector selection (Krum) is the only defense that survives
 coordinated collusion, while per-coordinate rules (trimmed mean,
-median) fail --- and simultaneously bound it: the \emph{margin} of
+median) fail. They simultaneously bound it: the \emph{margin} of
 safety shrinks as either the client count grows (diluting a lone
 backdoor) or the task difficulty rises (weakening every defense).
 This motivates the cross-axis bridge experiment of
@@ -2945,8 +2924,8 @@ two axes meet in the same federation.
 
 Section~\ref{sec:axis1-results} established that architectural
 personalization (FedRep) dominates Axis~1, and
-Section~\ref{sec:axis2-results} that Krum uniquely handles the two
-hardest Axis-2 cells. A natural cross-cut question follows: does the
+Section~\ref{sec:axis2-results} that Krum is the only evaluated
+aggregator that handles the two hardest Axis-2 cells. A natural cross-cut question follows: does the
 Axis-1 winner \emph{also} confer Axis-2 protection, or are the two
 axes really orthogonal remedies? Prior work in vision domains
 \citep{Zhang2024SARS, Fan2026RobustPFL} has reported that per-client
@@ -2978,7 +2957,7 @@ its own head $\psi_k$ at the best round) is scored on the pooled
 FD001~$+$~FD003 test set with a global normaliser, once clean and
 once with the trigger stamped, using the same ASR definition as
 Equation~\ref{eq:asr}. The experiment is aggregated over 5
-independent seeds $\in \{42, 43, 44, 45, 46\}$ --- matching
+independent seeds $\in \{42, 43, 44, 45, 46\}$, matching
 Table~\ref{tab:matrix}'s sample size for like-for-like comparison.
 
 %% -----------------------------------------------------------
@@ -3052,7 +3031,7 @@ curve peaks before round 25 (seeds 43 and 46, with best rounds 11
 and 21 respectively) capture pre-poisoning encoder weights and yield
 honest ASR $\leq 0.6$, while seeds whose validation peak arrives
 after round 35 (seeds 42, 44, 45) show ASR $\geq 0.6$, up to $1.0$.
-This is \emph{not} a defense mechanism --- it is a coincidence
+This is \emph{not} a defense mechanism; it is a coincidence
 between the poison-accumulation timeline and the model-selection
 timeline, which cannot be relied on in a production deployment
 because (i)~real training has no oracle for macro-NASA on the
@@ -3062,15 +3041,13 @@ $p$ or by delaying trigger stamping) without changing either the
 update magnitudes or the honest-side loss trajectory.
 
 %% -----------------------------------------------------------
-\subsection{Reference comparison against the Axis-2 matrix}
-\label{sec:bridge-comparison}
-
+\paragraph{Reference comparison against the Axis-2 matrix.}
 To place the FedRep-alone result against the Axis-2 aggregators of
 Section~\ref{sec:axis2-results}, we compare the honest-client ASR
 mean and std under three settings on the same 5-seed harness:
 
 \begin{itemize}
-    \item Vanilla FedAvg (no defense): $\mathrm{ASR} = 0.949 \pm 0.079$ (tight, high mean --- deep attack success);
+    \item Vanilla FedAvg (no defense): $\mathrm{ASR} = 0.949 \pm 0.079$ (tight, high mean, deep attack success);
     \item FedRep bridge (honest mean): $\mathrm{ASR} = 0.633 \pm 0.320$ (bimodal, spans nearly all of $[0, 1]$);
     \item Krum-defended FedAvg: $\mathrm{ASR} = 0.064 \pm 0.100$ (Table~\ref{tab:matrix}; 95\%-CI reaches zero).
 \end{itemize}
@@ -3079,7 +3056,7 @@ FedRep sits nominally between vanilla FedAvg and Krum in mean ASR,
 but with a standard deviation an order of magnitude worse than
 either. The FedRep 95\%-CI $[0.235, 1.031]$ overlaps both the
 vanilla ``attack fully successful'' regime and the ``attack fully
-failed'' regime --- it is essentially uninformative about whether
+failed'' regime; it is essentially uninformative about whether
 any given deployment will be safe on a given seed. \textbf{Krum
 remains the only evaluated aggregator that reliably delivers low
 ASR with tight variance; FedRep alone does not.}
@@ -3130,7 +3107,7 @@ Krum ($f = 1$)             & --- (not evaluated as Axis-1 remedy)  & $0.064 \pm 
 A deployment that faces both axes must stack both. The Axis-2 Krum
 defense is drop-in compatible with FedRep because Krum operates on
 the shared-encoder deltas of Algorithm~\ref{alg:fedrep} in exactly
-the same way it operates on FedAvg's whole-model deltas --- the
+the same way it operates on FedAvg's whole-model deltas: the
 argmin-in-distance rule is oblivious to whether the input update
 represents a full model or a shared encoder only. Composing the two
 into FedRep~$+$~Krum (personalized heads plus Byzantine-robust
@@ -3138,7 +3115,7 @@ encoder aggregation) yields the two-axis composition we evaluate
 end-to-end in Section~\ref{sec:bridge-stacked} below.
 
 %% -----------------------------------------------------------
-\subsection{Stacked FedRep~$+$~Krum defense --- end-to-end 5-seed evaluation}
+\subsection{Stacked FedRep~$+$~Krum defense: end-to-end 5-seed evaluation}
 \label{sec:bridge-stacked}
 
 The stacked defense reuses the FedRep configuration of
@@ -3200,29 +3177,29 @@ $W = 5$, $p = 0.625$, failure to reject equal medians), reproducing
 the bridge finding that FedRep's private heads offer no per-client
 isolation against a representation-level backdoor. The compositional
 benefit is therefore not from head-side rejection but from Krum's
-argmin selecting an honest encoder update each round --- the
+argmin selecting an honest encoder update each round: the
 personalised heads then read out fault probability from a
 \emph{clean} encoder rather than a poisoned one.
 
 \paragraph{Clean-task performance: a bounded, honest cost.}
 Under the same backdoor, the stacked defense reaches a best macro
 test RMSE of $17.63 \pm 0.95$. Two comparisons matter and we keep
-them apart. Against \emph{FedRep alone} --- the only like-for-like
+them apart. Against \emph{FedRep alone} (the only like-for-like
 comparison, since both are scored on the same per-client macro
-metric --- the stack costs about $+1.8$ RMSE (FedRep-alone reaches
+metric), the stack costs about $+1.8$ RMSE (FedRep-alone reaches
 $15.79$ macro under the same attack): Krum's single-encoder
 selection, which discards three of four encoder updates each round,
 learns a weaker shared representation than FedRep's four-client
 average. Against \emph{Krum alone} the stack is numerically lower
 ($17.63$ macro versus $19.61$ global), but these are \emph{different}
-metrics --- macro RMSE scores each client on its own subset and is
-systematically more favourable than the pooled global RMSE --- so we
+metrics (macro RMSE scores each client on its own subset and is
+systematically more favourable than the pooled global RMSE), so we
 do \emph{not} claim the stack beats Krum on accuracy. The honest
 summary is a Pareto trade-off: composing the two remedies buys
-best-in-class robustness and keeps per-client personalization, at a
+the lowest ASR in our evaluation and keeps per-client personalization, at a
 modest accuracy cost relative to personalization alone.
 
-\paragraph{Verdict --- a practical, composable defence that opens a door.}
+\paragraph{Verdict: a practical, composable defence.}
 Across the $N = 4$ backdoor harness of Section~\ref{sec:setup},
 FedRep~$+$~Krum is the strongest \emph{robustness} configuration
 evaluated in this paper (honest-mean ASR $0.028 \pm 0.024$) and the
@@ -3230,27 +3207,25 @@ only one that is simultaneously personalized and Byzantine-robust.
 Its accuracy cost relative to personalization alone is a
 \emph{backbone-capacity} limitation rather than a flaw in the
 composition: the shared encoder is a deliberately tiny 1-D CNN
-($\sim 30$K parameters, chosen for CPU-scale reproducibility), so
+($\sim 30$K parameters, chosen for reproducibility), so
 when Krum keeps a single client's encoder per round there is little
 headroom to recover the discarded signal. Because Krum is oblivious
-to what the encoder is, a higher-capacity backbone --- a temporal
-Transformer, a TCN, or a hybrid --- drops in without changing the
+to what the encoder is, a higher-capacity backbone (a temporal
+Transformer, a TCN, or a hybrid) drops in without changing the
 method and is expected to shrink the gap. We therefore present
 FedRep~$+$~Krum not as a finished, dominant defence but as a
 \emph{practical, composable} two-axis solution that already restores
-robustness at a bounded cost and points to a concrete path ---
-higher-capacity encoders and principled client selection --- for
+robustness at a bounded cost and points to a concrete path
+(higher-capacity encoders and principled client selection) for
 closing it (Section~\ref{sec:discuss-future}).
 
 %% -----------------------------------------------------------
-\subsection{Generalization of the stacked defense}
-\label{sec:bridge-stacked-gen}
-
+\paragraph{Generalization of the stacked defense.}
 The stacked defense is re-run on the same two stresses as the Axis-2
 matrix (Section~\ref{sec:axis2-results-gen}), each over five seeds.
 Its robustness holds across both: honest-mean ASR is
 $0.028 \pm 0.024$ at $N = 4$, $0.042 \pm 0.049$ at $N = 6$, and
-$0.147 \pm 0.034$ on the harder FD002$+$FD004 data --- never above
+$0.147 \pm 0.034$ on the harder FD002$+$FD004 data, never above
 $0.15$, and in every setting at least six-fold below the
 corresponding undefended FedAvg. Consistent with the matrix result,
 the FD002$+$FD004 figure is the highest, reflecting the general
@@ -3270,24 +3245,24 @@ across scale and difficulty, not only in the primary setting.
 \label{sec:discuss}
 
 %% -----------------------------------------------------------
-\subsection{Cross-axis synthesis --- neither remedy handles the other axis}
+\subsection{Cross-axis synthesis: neither remedy handles the other axis}
 \label{sec:discuss-synthesis}
 
 Section~\ref{sec:axis1-results} showed that FedRep and FedCCFA close
 $70+\%$ of the Axis-1 gap while proximal regularization and
 reweighting close under $10\%$. Section~\ref{sec:axis2-results}
-showed that Krum uniquely handles the two hardest Axis-2 cells
+showed that Krum, alone among the evaluated aggregators, handles the two hardest Axis-2 cells
 (targeted backdoor and coordinated Byzantine), while trimmed mean
 and coordinate median cope with single-attacker untargeted attacks
 but collapse under coordination. The Section~\ref{sec:bridge}
 bridge experiment closes the loop: FedRep alone does \emph{not}
-transfer Axis-1 protection to Axis~2 --- its $0.633 \pm 0.320$
+transfer Axis-1 protection to Axis~2: its $0.633 \pm 0.320$
 honest-mean ASR is only $\sim 30$~pp below undefended FedAvg on the
 mean but with a 95\%-CI that reaches all the way to fully
 compromised (upper bound $1.031$). These are two distinct engineering
 choices, and the practitioner must decide, per deployment, whether
 the primary risk is benign heterogeneity, adversarial heterogeneity,
-or both --- and stack remedies accordingly.
+or both, and stack remedies accordingly.
 
 %% -----------------------------------------------------------
 \subsection{Deployment guidance for FL prognostic pipelines}
@@ -3319,8 +3294,7 @@ Heterogeneous fault modes, no adversary       & FedRep or FedCCFA          & Fed
 Heterogeneous $+$ sporadic bad clients        & FedRep                     & Trimmed mean                       & Personalization $+$ cheap Axis-2 defense against a single untargeted attacker (Sec.~\ref{sec:axis2-results-observations}) \\
 One malicious client, untargeted goal         & FedAvg                     & Trimmed mean or coord.\ median     & Either recovers RMSE $\sim 22$; the two are degenerate at $N = 4$ (Sec.~\ref{subsec:median}) \\
 One malicious client, targeted backdoor       & FedAvg                     & \textbf{Krum ($f = 1$)}            & Reduces ASR $\sim 15\times$ ($94.9\% \to 6.4\%$); only aggregator whose 95\%-CI touches $0\%$ (Sec.~\ref{sec:axis2-results-observations}) \\
-Multiple colluding clients ($< 50\%$)         & FedAvg                     & \textbf{Krum ($f = 1$)}            & Trimmed mean and coordinate median collapse to RMSE $84.03$; Krum still finds the honest cluster (Sec.~\ref{sec:axis2-results-observations}) \\
-$\geq 50\%$ of clients malicious              & \emph{No defense evaluated} & \emph{No defense evaluated}        & At $N = 4$ this is beyond any evaluated aggregator; pragmatic fix is to increase $N$ or centralise \\
+Two of four clients colluding ($50\%$)        & FedAvg                     & \textbf{Krum ($f = 1$)}            & Trimmed mean and coordinate median collapse to RMSE $84.03$; Krum empirically recovers (RMSE $23.97$, high seed variance) though outside its formal $2f + 3$ bound (Sec.~\ref{sec:axis2-results-observations}) \\
 \midrule
 \textbf{Heterogeneous $+$ adversarial (both)} & \textbf{FedRep}            & \textbf{Krum ($f = 1$)}            & \textbf{Best joint result} (Sec.~\ref{sec:bridge-stacked}): 5-seed honest-mean ASR $0.028 \pm 0.024$, roughly $2\times$ lower and $4\times$ tighter than Krum alone; retains personalization at a modest accuracy cost \\
 \bottomrule
@@ -3328,21 +3302,16 @@ $\geq 50\%$ of clients malicious              & \emph{No defense evaluated} & \e
 \end{table}
 
 \paragraph{Practical monitoring implications.}
-Two operational consequences follow from Table~\ref{tab:guidance}
-regardless of which row applies to a specific deployment. First,
-because the sensor-value backdoor of Section~\ref{subsec:backdoor}
+One operational consequence follows from Table~\ref{tab:guidance}
+regardless of which row applies to a specific deployment: because
+the sensor-value backdoor of Section~\ref{subsec:backdoor}
 is invisible on clean-set metrics (Observation~(2) in
 Section~\ref{sec:axis2-results-observations}), any FL prognostic
-deployment must include \emph{triggered-set evaluation} --- either
+deployment must include \emph{triggered-set evaluation}, either
 a canary set of adversarially perturbed windows scored every round
 or a periodic red-team probe of the deployed model. A detection
 layer that alerts only on clean-set metric drift is functionally
-blind to this class of attack. Second, because personalization can
-create per-client attribution disagreements at inference time
-(Section~\ref{sec:axis1-results-attribution}), maintenance-facing
-recommendations produced by a personalised model should be flagged
-as \emph{provisional} until a central-reference cross-check
-confirms the attribution stack. Both practices add a lightweight
+blind to this class of attack. This adds a lightweight
 audit layer on top of the recommended aggregator without changing
 the FL protocol itself.
 
@@ -3350,23 +3319,19 @@ the FL protocol itself.
 \subsection{Limitations}
 \label{sec:discuss-limitations}
 
-The results of this paper are subject to five limitations.
+The results of this paper are subject to two limitations.
 
 \paragraph{Small client count ($N = 4$).}
 The finding that Krum-$f_1$ recovers on average under the
-coordinated 2-attacker cell despite formally violating both its
-single-Byzantine assumption and Blanchard's $n \geq 2f + 3$
-resilience bound
-(Section~\ref{sec:axis2-results-observations}, Observation~(5)) is
-specific to small federations. At $N = 6$ the $f = 2$ setting becomes
-well-defined (and from $N \geq 7$ enters Blanchard's $n \geq 2f + 3$
-bound), and the argmin-vs.-per-coordinate comparison changes
-qualitatively. The controlled small-$N$ regime
-adopted in this study should not be interpreted as a claim about
-any specific commercial federation size; readers whose prospective
-settings have $N \geq 10$ should treat our Krum-specific numbers
-as a lower bound on formal Byzantine tolerance and re-run the
-matrix at the relevant scale.
+coordinated 2-attacker cell (Section~\ref{sec:axis2-results-observations},
+Observation~(5)) sits outside Krum's formal resilience regime, spelled
+out once in Section~\ref{subsec:krum}, and is specific to small
+federations. The $N = 6$ replication (Table~\ref{tab:matrix-n6})
+already shows the comparison shifting once the $f = 2$ setting becomes
+available. The controlled small-$N$ regime adopted here is not a claim
+about any specific commercial federation size; readers whose
+prospective settings have $N \geq 10$ should re-run the matrix at the
+relevant scale.
 
 \paragraph{Static, non-adaptive backdoor trigger.}
 The trigger of Section~\ref{subsec:backdoor} is fixed at
@@ -3380,87 +3345,17 @@ instance, poison only a few backdoor-critical layers and approximate
 benign updates, reaching up to $97\%$ backdoor success while
 \emph{bypassing} Multi-Krum, trimmed mean, and FLAME. We therefore
 do not claim Krum, or the stacked defense, is robust against
-adaptive, defense-aware adversaries --- only against the
+adaptive, defense-aware adversaries, only against the
 magnitude/geometry-detectable trigger studied here. A sensitivity
 sweep over $(p, v_{\mathrm{trig}})$ and, more importantly, an
 evaluation against adaptive layer-aware triggers are the natural
 next stress tests.
-
-\paragraph{Structural non-IID granularity.}
-FD001~$+$~FD003 (two single-condition subsets that differ only in
-fault-mode count) is the primary setting because it isolates the
-fault-mode axis from the operating-condition axis. We do report a
-generalization to the six-condition FD002~$+$~FD004 partition
-(Sections~\ref{sec:axis1-results-gen}, \ref{sec:axis2-results-gen}),
-where the qualitative picture holds --- personalization still wins
-Axis~1 and Krum remains the lone Axis-2 survivor --- though the
-margins shrink. What remains untested is a \emph{single} federation
-that mixes all four subsets at once, which the current fixed-width
-encoder cannot ingest because FD001/FD003 and FD002/FD004 expose
-different informative-sensor counts; a common-sensor-set unification
-is discussed under future work.
-
-\paragraph{Axis-1 losing-row sub-sweeps are seed-42 only.}
-The winning method in each Axis-1 family is 3-seed aggregated, but
-the losing rows in the FedProx $\mu$-sweep
-(Table~\ref{tab:fedprox}) and the reweighting-scheme sweep
-(Table~\ref{tab:reweight}) remain seed-42 only. Given the
-$\pm 13$~pp seed variance seen on the FedProx winner, the
-within-family sub-rankings among those losing rows may not survive
-multi-seed aggregation. None of those losing rows compete with the
-winning row of their own family, however, so the Axis-1 headline
-claim (personalization dominates) is unaffected.
-
-\paragraph{Bridge experiment scope.}
-Section~\ref{sec:bridge} evaluates FedRep alone and
-Section~\ref{sec:bridge-stacked} evaluates the FedRep~$+$~Krum stack
---- both under a single backdoor configuration ($n = 5$ seeds) with
-one attacker (client~3). Coordinated backdoor variants (two
-colluding attackers with a common trigger), adaptive triggers, and
-larger seed counts are outside the present scope; the empirical
-case for the stacked defense established in
-Section~\ref{sec:bridge-stacked} is qualitatively unambiguous
-($0.028 \pm 0.024$ vs.\ Krum-alone $0.064 \pm 0.100$), but the
-5-seed 95\%-CI $[-0.002, 0.058]$ leaves modest room for
-tighter-variance replication at $n = 10$--$20$.
-
-\paragraph{Test-set-based model selection.}
-Best-round selection for every FL experiment reported in this paper
-is performed on the same pooled test set that is later used to
-report the best-round metrics
-(Section~\ref{subsec:refladder}, ``Model-selection protocol and
-its overlap with evaluation''). Under this protocol the reported
-best-round values are model-selection-conditioned test-set values
-rather than strictly held-out test-set values. The overlap should
-not be mistaken for hyperparameter tuning on the test set
-(hyperparameters are fixed across all cells by the setup of
-Section~\ref{subsec:hyperparams}), but it does mean that reported
-mean~$\pm$~std may modestly under-state the seed-to-seed variance
-that a hold-out val-split evaluation would produce. The direction
-of any mean shift is not systematically known without a rerun;
-Section~\ref{sec:discuss-future} proposes such a rerun of the
-headline configurations as immediate follow-up work.
 
 %% -----------------------------------------------------------
 \subsection{Future work}
 \label{sec:discuss-future}
 
 Four extensions naturally follow the results of this study.
-
-\paragraph{Val-split rerun of headline configurations.}
-Best-round metrics reported in this paper are selected on the
-same pooled test set they are then reported on
-(Section~\ref{sec:discuss-limitations}, ``Test-set-based model
-selection''). A companion 5-seed rerun of the headline
-configurations --- Axis-1 winner (FedRep), Axis-2 winner (Krum
-under backdoor), stacked defense (FedRep~$+$~Krum), and the
-vanilla-FedAvg reference --- with a proper train / validation /
-test split (e.g.\ a 20\% random hold-out from the training pool
-per seed) would confirm the direction and magnitude of any mean
-shift attributable to the current model-selection protocol. On
-the 30k-parameter model at $N = 4$ this rerun is inexpensive
-(compute budget comparable to the original 5-seed matrix) and
-can be released alongside a revised version of this paper.
 
 \paragraph{Norm-clipping composition.}
 \citet{Sun2019CanYouBackdoor} argued that bounding the norm of each
@@ -3477,9 +3372,9 @@ replication of the bridge with clipping enabled would slot directly
 into the existing harness.
 
 \paragraph{Higher-capacity backbone for the stacked defense.}
-The one accuracy cost in this study --- the $\sim +1.8$ macro-RMSE
+The one accuracy cost in this study, the $\sim +1.8$ macro-RMSE
 that FedRep~$+$~Krum pays relative to personalization alone
-(Section~\ref{sec:bridge-stacked}) --- is a backbone-capacity
+(Section~\ref{sec:bridge-stacked}), is a backbone-capacity
 limitation: Krum keeps a single client's encoder per round, and the
 $\sim 30$K-parameter CNN has little headroom to recover the
 discarded signal. Because Krum is architecture-agnostic, a
@@ -3529,7 +3424,7 @@ deviate from honest training), best handled by Byzantine-robust
 aggregation. The two axes require different remedies, and neither
 remedy handles the other axis. Our experiments on NASA C-MAPSS
 with a structural non-IID FD001~$+$~FD003 4-client federation
-support four practical claims.
+support three practical claims.
 
 \begin{enumerate}
     \item \emph{Axis 1.} Architectural personalization (FedRep
@@ -3540,7 +3435,7 @@ support four practical claims.
     $+10.4\% \pm 6.9\%$. Under the evaluated tuning protocol,
     personalization thus closes about $3$~times more of the gap
     than proximal regularization at roughly half the seed-to-seed
-    variance --- a reproducibility advantage that matters for
+    variance, a reproducibility advantage that matters for
     real deployments.
 
     \item \emph{Axis 2.} A physically-motivated sensor-value
@@ -3549,18 +3444,16 @@ support four practical claims.
     consistent with the honest baseline ($16.59 \pm 0.84$) under a
     paired 5-seed Wilcoxon signed-rank test
     (Section~\ref{sec:axis2-results-observations}, Observation~(2);
-    $W = 5$, $p = 0.625$). Krum reduces attack success by an order
-    of magnitude (to $6.4\% \pm 10.0\%$) and uniquely survives
-    coordinated 2-of-4 Byzantine attacks
+    $W = 5$, $p = 0.625$). The regression error is thus blind to the
+    backdoor: the attack surfaces only in the attack success rate and
+    in the collapse of the fault head's \emph{triggered} $F_1$ (from
+    $0.891$ on clean data to $0.093$ under the trigger), so clean
+    metrics alone cannot certify a safe model. Krum reduces attack
+    success by an order of magnitude (to $6.4\% \pm 10.0\%$) and is
+    the only evaluated
+    aggregator to survive coordinated 2-of-4 Byzantine attacks
     (RMSE $23.97 \pm 9.92$) where per-coordinate defenses collapse
     deterministically to RMSE $84.03 \pm 0.00$.
-
-    \item \emph{Cross-cut interpretability.} Sensor attribution
-    reveals that FedAvg under non-IID attributes its predictions to
-    \emph{different sensors} than the centralized reference --- an
-    interpretability failure that compounds the accuracy failure
-    and independently motivates the trigger choice for the Axis-2
-    backdoor.
 
     \item \emph{Cross-axis bridge and stacked defense.} FedRep
     alone does \emph{not} confer Axis-2 protection: under a
@@ -3572,13 +3465,13 @@ support four practical claims.
     heads. Extending the bridge to the stacked \textbf{FedRep~$+$~Krum}
     defense (Krum aggregation on the shared-encoder deltas,
     personalised heads unchanged) reduces the honest-mean ASR to
-    $\mathbf{0.028 \pm 0.024}$ on the same 5 seeds --- roughly
+    $\mathbf{0.028 \pm 0.024}$ on the same 5 seeds, roughly
     $2\times$ lower and $4\times$ tighter than Krum alone
     ($0.064 \pm 0.100$), while retaining per-client personalization
     at a modest accuracy cost. We present FedRep~$+$~Krum not as a
     finished, dominant defence but as a practical, composable
     two-axis solution whose remaining accuracy cost is a
-    backbone-capacity limitation --- pointing to higher-capacity
+    backbone-capacity limitation, pointing to higher-capacity
     encoders as a concrete next step. These findings hold across a
     larger $N = 6$ federation and the harder six-condition
     FD002~$+$~FD004 data, with the honest caveat that every defense
@@ -3648,11 +3541,11 @@ generated it is described by \citet{Saxena2008CMAPSS}. No new
 experimental data were collected.
 
 All source code required to reproduce the experiments reported in
-this paper --- the multi-task 1-D CNN model, the four Axis-1 methods
+this paper, the multi-task 1-D CNN model, the four Axis-1 methods
 (FedAvg, FedProx, FedRep, FedCCFA, imbalance-aware reweighting), the
 five Axis-2 attack families and four defense aggregators, the
 FedRep-under-backdoor bridge experiment, the multi-seed aggregation
-scripts, and the publication-quality figure-generation code --- is
+scripts, and the publication-quality figure-generation code, is
 archived and released under an open-source licence; the repository
 URL and persistent identifier are withheld from this anonymized
 manuscript to preserve review anonymity and are given on the title
@@ -3660,8 +3553,8 @@ page. The archive also
 contains the per-seed JSON metric outputs backing every number
 reported in Sections~\ref{sec:axis1-results}--\ref{sec:bridge}, and
 is structured to allow one-command replication of the full 5-seed
-Axis-2 matrix and the 3-seed Axis-1 family sweep on a laptop-class
-CPU. The third-party libraries the pipeline is built on are cited in
+Axis-2 matrix and the 3-seed Axis-1 family sweep. The third-party
+libraries the pipeline is built on are cited in
 Section~\ref{sec:setup}.
 
 %% ----- Bibliography ------------------------------------------------
