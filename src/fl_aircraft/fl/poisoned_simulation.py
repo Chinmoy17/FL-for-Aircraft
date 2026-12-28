@@ -154,6 +154,7 @@ def run_fedavg_with_attackers(
     seed: int = 42,
     log_every: int = 5,
     device: "str | torch.device | None" = None,
+    round_callback=None,
 ) -> PoisonedHistory:
     """Run a FedAvg simulation where some clients are malicious.
 
@@ -292,6 +293,8 @@ def run_fedavg_with_attackers(
             round_seconds=float(round_seconds),
         )
         history.append(record)
+        if round_callback is not None:
+            round_callback(r, new_global_state)
 
         if rul_m.nasa_score < best_nasa:
             best_nasa = rul_m.nasa_score

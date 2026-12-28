@@ -220,6 +220,7 @@ def run_fedavg_from_bundle(
     log_every: int = 1,
     mu: float = 0.0,
     device: "str | torch.device | None" = None,
+    round_callback=None,
 ) -> FederatedHistory:
     """Run a full FedAvg simulation against ``bundle``'s data and ``shards``.
 
@@ -324,6 +325,8 @@ def run_fedavg_from_bundle(
             round_seconds=float(round_seconds),
         )
         history.append(record)
+        if round_callback is not None:
+            round_callback(r, new_global_state)
 
         if rul_m.nasa_score < best_nasa:
             best_nasa = rul_m.nasa_score

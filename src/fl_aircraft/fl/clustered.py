@@ -267,6 +267,7 @@ def run_fedccfa_from_bundle(
     log_every: int = 5,
     similarity_threshold: float = 0.5,
     warmup_rounds: int = 3,
+    round_callback=None,
 ) -> FedCCFAHistory:
     """Run FedCCFA on ``bundle``'s data and ``shards``.
 
@@ -380,6 +381,8 @@ def run_fedccfa_from_bundle(
             round_seconds=float(round_seconds),
         )
         history.append(record)
+        if round_callback is not None:
+            round_callback(r, clients)
 
         if macro_nasa < best_macro_nasa:
             best_macro_nasa = macro_nasa

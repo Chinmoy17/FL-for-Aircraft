@@ -463,6 +463,7 @@ def run_fedrep_from_bundle(
     client_hook: Optional[Callable[[list["PersonalisedClient"]], None]] = None,
     aggregator: Aggregator = fedavg_aggregate,
     device: "str | torch.device | None" = None,
+    round_callback=None,
 ) -> FedRepHistory:
     """Run a FedRep simulation against ``bundle``'s data and ``shards``.
 
@@ -564,6 +565,8 @@ def run_fedrep_from_bundle(
             round_seconds=float(round_seconds),
         )
         history.append(record)
+        if round_callback is not None:
+            round_callback(r, clients)
 
         # Best round is selected by macro NASA score (matches centralized convention)
         if macro_nasa < best_macro_nasa:

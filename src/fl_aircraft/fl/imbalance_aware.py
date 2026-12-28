@@ -198,6 +198,7 @@ def run_fedavg_imbalance_aware(
     seed: int = 42,
     log_every: int = 1,
     device: "str | torch.device | None" = None,
+    round_callback=None,
 ) -> ImbalanceAwareHistory:
     """Run a FedAvg simulation with a pluggable aggregator (RQ2).
 
@@ -359,6 +360,8 @@ def run_fedavg_imbalance_aware(
             round_seconds=float(round_seconds),
         )
         history.append(record)
+        if round_callback is not None:
+            round_callback(r, new_global_state)
 
         if rul_m.nasa_score < best_nasa:
             best_nasa = rul_m.nasa_score

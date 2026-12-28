@@ -237,9 +237,65 @@ def make_krum_aggregator(num_byzantine: int = 1) -> Aggregator:
     return _agg
 
 
+# ---------------------------------------------------------------------------
+# Norm clipping
+# ---------------------------------------------------------------------------
+def make_norm_clipping_aggregator(
+    initial_state: dict[str, torch.Tensor],
+    max_norm: float | None = None,
+) -> Aggregator:
+    """Norm-clipped weighted mean (Sun et al. 2019).
+
+    Each client's update ``state - reference`` is rescaled so its L2 norm is at
+    most ``max_norm``; the clipped updates are then averaged with sample-count
+    weights. With ``max_norm=None`` the bound is the median update norm of the
+    round.
+
+    The aggregator is stateful: ``reference`` starts as ``initial_state`` and
+    becomes each round's output, i.e. the next round's global model. Use one
+    instance per run.
+    """
+    if max_norm is not None and max_norm <= 0:
+        raise ValueError(f"max_norm must be > 0, got {max_norm}.")
+    reference = {k: v.detach().clone() for k, v in initial_state.items()}
+
+    def _agg(updates: Sequence[ClientUpdate]) -> dict[str, torch.Tensor]:
+        _validate_updates(updates)
+        total = sum(u.n_samples for u in updates)
+        if total <= 0:
+            raise ValueError("Total n_samples must be positive.")
+        keys = list(updates[0].state_dict.keys())
+        deltas = [
+            {
+                k: u.state_dict[k].to(torch.float64)
+                - reference[k].to(u.state_dict[k].device, torch.float64)
+                for k in keys
+            }
+            for u in updates
+        ]
+        norms = [math.sqrt(sum(float((d[k] ** 2).sum()) for k in keys)) for d in deltas]
+        bound = max_norm if max_norm is not None else float(np.median(norms))
+        scales = [min(1.0, bound / n) if n > 0 else 1.0 for n in norms]
+
+        out: dict[str, torch.Tensor] = {}
+        for k in keys:
+            ref = updates[0].state_dict[k]
+            step = sum(
+                (u.n_samples / total) * s * d[k]
+                for u, s, d in zip(updates, scales, deltas)
+            )
+            out[k] = (reference[k].to(ref.device, torch.float64) + step).to(ref.dtype)
+            reference[k] = out[k].detach().clone()
+        return out
+
+    _agg.__name__ = "norm_clipping_aggregator"
+    return _agg
+
+
 __all__ = [
     "Aggregator",
     "make_krum_aggregator",
     "make_median_aggregator",
+    "make_norm_clipping_aggregator",
     "make_trimmed_mean_aggregator",
 ]

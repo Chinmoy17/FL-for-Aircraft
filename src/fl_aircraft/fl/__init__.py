@@ -59,6 +59,7 @@ from .poisoning import (
 from .robust_aggregators import (
     make_krum_aggregator,
     make_median_aggregator,
+    make_norm_clipping_aggregator,
     make_trimmed_mean_aggregator,
 )
 from .server import ClientUpdate, FedAvgServer, fedavg_aggregate
@@ -100,6 +101,7 @@ __all__ = [
     "make_inverse_loss_aggregator",
     "make_krum_aggregator",
     "make_median_aggregator",
+    "make_norm_clipping_aggregator",
     "make_trimmed_mean_aggregator",
     "make_validation_signal_aggregator",
     "run_fedavg",
