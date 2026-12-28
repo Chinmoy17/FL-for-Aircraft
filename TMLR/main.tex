@@ -14,11 +14,8 @@
 
 \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
 
-% Working title. Alternatives:
-%   "One Fix per Axis: Personalization and Robust Aggregation for Federated Engine Prognostics"
-%   "When Honest Operators Differ and Some Lie: Federated Turbofan Prognostics"
-\title{Personalize the Readout, Robustify the Representation:\\
-Federated Engine Prognostics under Benign and Adversarial Heterogeneity}
+\title{When Personalization Meets Byzantine Robustness:\\
+Federated Learning for Aircraft-Engine Prognostics}
 
 % Hidden automatically while tmlr.sty is used without [accepted]/[preprint].
 \author{\name Anonymous \email anonymous@example.com}
@@ -33,189 +30,229 @@ Federated Engine Prognostics under Benign and Adversarial Heterogeneity}
 
 % -----------------------------------------------------------------------------
 % STORY IN ONE SENTENCE
-%   A federation of operators departs from textbook FL in two ways at once
-%   (honest operators differ; some operator lies). Writing the problem as
-%   "shared degradation representation + operator-private readout, under a
-%   failure-masking adversary" tells us which fix belongs to which departure,
-%   predicts that neither fix covers the other, and predicts that they compose.
+%   Honest operators differ and one operator lies: does what helps the honest
+%   ones also protect against the dishonest one?
 %
 % RULE FOR EVERY SECTION: claim -> mechanism -> evidence -> limit.
 % Every claim in the introduction points to exactly one figure or table.
-% Keep notation identical to the figures: phi, psi_k, delta_k, theta_t, pi_k, x-tilde.
+% Red \todo{} items wait for the Kaggle grid (results/tmlr/summary.csv).
+% Notation as in the figures: phi (shared), psi_k (private), Delta phi_k.
 % Main text <= 12 pages (TMLR's 2-week review tier); everything else -> appendix.
 % -----------------------------------------------------------------------------
 
 \begin{abstract}
-% Draft; refresh all numbers after the validation-split reruns.
-Airlines and maintenance providers could pool engine telemetry to predict
-remaining useful life (RUL), but a federation of operators departs from the
-textbook federated setting in two ways at once: honest operators observe
-different mixtures of fault modes, and an operator may be compromised. We
-formulate federated prognostics as learning a shared degradation representation
-with operator-private readouts, under an adversary whose goal is
-\emph{failure masking}: making fault-imminent engines look healthy while leaving
-clean accuracy intact. The formulation predicts which remedy addresses which
-departure, and we test these predictions on a controlled four-operator split of
-the C-MAPSS turbofan benchmark over five seeds. (i)~Personalizing the readout
-recovers most of the benefit of federation that averaging loses, whereas
-reweighting and proximal regularization recover little. (ii)~A physically
-motivated sensor-value backdoor reaches 95\% attack success against federated
-averaging while clean RMSE is statistically unchanged, so clean metrics cannot
-certify a federated prognostic model. (iii)~Unlike reports on image benchmarks,
-private heads do not shield honest operators (63\% attack success): the poison
-sits in the shared encoder that every head reads. (iv)~Robust selection on the
-shared encoder (Krum) composes with personalization and gives the lowest attack
-success we observe (2.8\%) at a modest accuracy cost. The ordering persists with
-six operators and on the harder six-condition subsets, with smaller margins.
-Code and per-seed results are released.
+Aircraft operators could build better remaining-useful-life (RUL) models by
+learning together without sharing engine telemetry. Such a federation faces two
+kinds of client difference at once: honest operators see different mixtures of
+fault modes, and a compromised operator may poison the model. To our knowledge,
+no prior study of federated engine prognostics evaluates personalization and
+backdoor robustness together. We ask whether what helps honest but different
+operators also protects against a dishonest one. On a controlled four-operator
+split of the C-MAPSS turbofan benchmark, we compare federated averaging,
+personalization (FedRep), robust aggregation and their combinations, under a
+sensor-triggered backdoor that makes failing engines look healthy. Every method
+is scored per operator at a fixed final round over five seeds. Under honest
+heterogeneity, \todo{averaging does worse than training alone}, while FedRep
+closes \todo{about 70\%} of the gap between averaging and centralized training.
+The backdoor leaves RUL error on clean data \todo{nearly unchanged}, yet
+\todo{X\%} of fault-imminent windows carrying the trigger are predicted healthy.
+Personalization alone leaves \todo{Y\%}, since all operators share the poisoned
+representation. \todo{Outcome A: combining FedRep with Krum lowers this to Z\%
+at a cost of W cycles of RMSE. Outcome B: no combination we test stops the attack
+while keeping personalization's accuracy gain.} Federated prognostic models
+therefore need testing with triggered inputs, not only clean data.
 \end{abstract}
 
 % =============================================================================
 \section{Introduction}
 \label{sec:intro}
-% ~1.5 pages, Fig. 1 on page 1-2.
-% P1 Hook: prognostics is safety-critical with asymmetric cost (late RUL can
-%    cost lives); data sit with competing operators -> federation is natural.
-% P2 The textbook assumption (similar, honest clients) fails twice:
-%    benign heterogeneity (different fault-mode mixtures pi_k) and adversarial
-%    heterogeneity (a compromised operator). Fig. 1(a).
-% P3 Why this is not two separate papers: fixes act at different places in one
-%    round (Fig. 1(b)), and a fix for one axis could help, hurt or ignore the
-%    other. Nobody has measured the interaction in prognostics.
-% P4 Approach: formulate -> derive four testable hypotheses -> controlled study.
-% P5 Findings as numbered claims C1-C4, each with a pointer (Fig./Table).
-%    Include the surprise: C3 contradicts the image-domain result
-%    (Qin et al., KDD 2023) that FedRep resists backdoors.
-% P6 Scope: what we do NOT claim (adaptive attackers, real airline data,
-%    formal Byzantine guarantees at N = 4).
+
+Predicting the remaining useful life (RUL) of a turbofan engine tells a
+maintenance planner how many flight cycles the engine has left. The errors are
+not symmetric: overestimating RUL can keep a failing engine in service, whereas
+underestimating it only brings maintenance forward. Data-driven models learn this
+from run-to-failure histories \citep{Saxena2008CMAPSS}, but each operator sees
+only its own fleet, and raw engine telemetry is commercially sensitive.
+Federated learning (FL) lets operators train a model together by exchanging model
+updates rather than data \citep{McMahan2017FedAvg}, and it has been applied to
+RUL prediction on the C-MAPSS turbofan benchmark
+\citep{Pandhare2021FederatedBaseline,Vermelin2024CollabFLRUL,Barbosa2025FLJetEngines}.
+
+A federation of real operators departs from the textbook setting in two ways at
+once. First, \emph{honest operators differ}, because their engines fail in
+different ways. In C-MAPSS, every engine in subset FD001 degrades through
+high-pressure-compressor (HPC) wear, while FD003 mixes HPC and fan wear. The raw
+data show how sharp the difference is: as failure approaches, all 100 FD001
+engines move each of five sensors in the same direction, whereas 44 of the 100
+FD003 engines move all five in the opposite direction
+(Figure~\ref{fig:heterogeneity}). Second, \emph{operators need not be honest}. A
+compromised participant can poison its training data or its updates
+\citep{Bhagoji2019AdversarialLens,Bagdasaryan2020BackdoorFL}. For prognostics,
+the dangerous goal is to hide failure: a backdoor that makes a failing engine look
+healthy whenever a particular sensor pattern appears, while predictions on
+ordinary data stay close to normal.
+
+Each problem has a standard remedy. Personalized methods such as FedRep
+\citep{Collins2021FedRep} share a representation across clients and give each
+client its own output layers. Robust aggregation rules such as Krum
+\citep{Blanchard2017Krum} and trimmed mean \citep{Yin2018RobustDistributed} limit
+the influence of unusual updates. The two remedies can interfere. A robust rule
+discards or down-weights updates that look unusual, yet honest operators with
+different fault modes look unusual to one another. Personalization keeps the
+output layers private, yet every prediction still passes through the shared
+representation. On image benchmarks, partial model sharing such as FedRep has been
+reported to reduce backdoor success sharply \citep{Qin2023PFLBackdoor}, and
+personalization can improve both fairness and robustness \citep{Li2021Ditto}. It
+is not known whether this carries over to prognostics with a failure-masking
+backdoor and a multi-task model. Studies of attacks on federated engine
+prognostics have considered only mild differences between clients
+\citep{Tallat2026BioMutFedPlus,Li2026TrustworthyFLIIoT}. To our knowledge, none
+evaluates fault-mode heterogeneity and backdoor attacks together with
+personalization.
+
+We therefore ask: \textbf{does what helps honest but different operators also
+protect against a dishonest one?} We study four operators with 50 engines each,
+two drawing from FD001 and two from FD003, one of which is compromised
+(Figure~\ref{fig:overview}). A multi-task 1-D convolutional network predicts both
+RUL and whether failure is imminent. We cross federated averaging and FedRep with
+plain and robust aggregation, with and without the backdoor. Every method is
+scored per operator, on that operator's own kind of engines and with its own
+sensor normalization, at a fixed final round over five seeds.
+
+Our contributions are:
+\begin{itemize}
+  \item A controlled study of fault-mode heterogeneity and a failure-masking
+  backdoor in federated engine prognostics, covering federated averaging, FedRep,
+  robust aggregation and their combinations.
+  \item A heterogeneity-aware pipeline for multi-task federated prognostics:
+  client-local sensor normalization, client-local class weighting for the rare
+  failure-imminent label, group normalization, and private RUL and fault heads.
+  We test the normalization, weighting and private-head choices by removing each
+  in turn.
+  \item An evaluation protocol that reports the final round instead of a
+  test-selected one, scores each operator on its own engines, and measures attack
+  success on every fault-imminent test window, next to the miss rate without the
+  trigger.
+  \item The finding that \todo{state the main result once the grid is in, e.g.\
+  personalization does not protect against this backdoor, and robustness costs
+  accuracy}.
+\end{itemize}
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\textwidth]{figures/draw/fig1_overview.pdf}
+  \includegraphics[width=\textwidth]{figures/fig1_overview.pdf}
   \caption{\textbf{Overview.}
-  (a)~Four operators federate a RUL model. Operators~1--2 see one fault mode
-  (FD001, HPC wear), operators~3--4 see two (FD003, HPC and fan wear), and
-  operator~3 is compromised. Only model updates leave an operator.
-  (b)~Where each remedy acts in one round: \textcircled{\scriptsize 1}~server
-  weights, \textcircled{\scriptsize 2}~local objective,
-  \textcircled{\scriptsize 3}~shared encoder~$\phi$ versus private heads~$\psi_k$,
-  \textcircled{\scriptsize 4}~aggregation rule.
-  (c)~Each remedy covers one axis; the composition covers both.
-  ASR: backdoor attack success rate, mean over five seeds.}
+  (a)~Honest operators differ: HPC outlet pressure (P30) falls in every FD001
+  engine but rises in 44 FD003 engines as failure approaches.
+  (b)~Four operators train together and operator~3 is compromised. Raw data stay
+  local; with FedRep, so do the output heads~$\psi_k$, and only the
+  representation~$\phi$ is shared.
+  (c)~The question of this paper, as an experiment grid.}
   \label{fig:overview}
 \end{figure}
 
 % =============================================================================
 \section{Problem formulation}
 \label{sec:formulation}
-% ~1.5 pages. This is the section that makes every later choice look inevitable.
-% 2.1 Setting. Operator k holds P_k = sum_m pi_k(m) P(x, y | m): shared
-%     degradation physics per fault mode m, operator-specific mixture pi_k.
-%     FD001 vs FD003 instantiates pi_k with operating conditions held fixed.
-% 2.2 Objective. Each operator cares about its own fleet:
-%     min_{phi, psi_1..psi_K} sum_k p_k R_k(psi_k o phi).
-%     Multi-task head: RUL regression + fault-imminent classification.
-%     Consequence: personalization is the natural answer, not a winner found
-%     by elimination.
-% 2.3 Three places where FedAvg's excess risk can come from:
-%     aggregation weights (-> reweighting), client drift (-> proximal term),
-%     global-vs-personal objective mismatch (-> private heads).
-% 2.4 Threat model. b compromised operators; failure masking = flip
-%     fault 1 -> 0 on triggered windows while keeping clean risk flat;
-%     ties to the asymmetric NASA score (late predictions are the dangerous ones).
-%     Robust aggregation error grows with the spread of honest updates.
-% 2.5 Hypotheses.
-%     H1 Private heads shrink the spread of honest updates on phi and close the
-%        benign gap; reweighting and FedProx do not.
-%     H2 Per-coordinate rules fail under collusion at small N; whole-update
-%        selection does not.
-%     H3 A backdoor whose target is the dominant (healthy) state passes through
-%        phi, so private heads do not shield honest operators.
-%     H4 Krum on phi deltas composes with private heads (and may benefit from
-%        H1's reduced spread).
-% 2.6 Metrics: per-operator RMSE / NASA on each operator's own subset,
-%     clean vs triggered F1, ASR (Eq.), gap closed w.r.t. local-only and
-%     centralized references evaluated under the same protocol.
+% ~1.5 pages.
+% 3.1 Setting: operator k holds P_k = sum_m pi_k(m) P(x, y | m); FD001 vs FD003
+%     instantiates pi_k with operating conditions held fixed (Fig. 2).
+% 3.2 Objective: each operator cares about its own fleet,
+%     min_{phi, psi_1..psi_K} sum_k p_k R_k(psi_k o phi); RUL + fault-imminent.
+% 3.3 Threat model: one compromised operator; failure masking = fault 1 -> 0 on
+%     triggered windows while clean error stays close to normal.
+% 3.4 Metrics: per-operator RMSE / NASA / F1; ASR (Eq.) on all fault-imminent
+%     windows, next to the clean miss rate.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig2_heterogeneity.pdf}
+  \caption{\textbf{Sensor trends before failure.} Each thin line is one training
+  engine (z-scored within its subset and smoothed); thick lines are group means.
+  In FD001 all engines move together. In FD003, 44 engines (orange) move P30 and
+  bypass ratio (BPR) opposite to the other 56, and the same split appears in three
+  more sensors (not shown). This is consistent with FD003's two fault modes,
+  although C-MAPSS does not label the fault mode of each engine. The backdoor
+  trigger (red) sets T30 to $-3.5\sigma$, against the direction T30 moves with
+  wear.}
+  \label{fig:heterogeneity}
+\end{figure}
 
 % =============================================================================
 \section{Methods}
 \label{sec:methods}
-% ~1 page. Map each method onto Fig. 1(b); no method is introduced without
-% the hypothesis it tests.
-% 3.1 Benign-axis remedies: reweighting (3 scores), FedProx, FedRep,
-%     clustered heads (FedCCFA-style, whole-head clustering).
-% 3.2 Multi-task FedRep: two private heads, head-epoch then encoder-epoch,
-%     compute-matched to baselines (state as a design choice; ablation in App.).
-% 3.3 Attacks: label flip, gradient scaling (x-10, x-2), coordinated 2-of-4,
-%     failure-masking sensor-value backdoor (Fig. 2).
-% 3.4 Defenses: trimmed mean, coordinate median, Krum (f = 1; note that
-%     N = 4 is below Blanchard's 2f+3 bound -> empirical, not certified).
-% 3.5 Composition: Krum applied to encoder-only deltas; heads stay private.
+% ~1.5 pages.
+% 4.1 Model and heterogeneity-aware pipeline (Fig. 3): client-local normalization,
+%     client-local class weighting, GroupNorm, private dual heads.
+% 4.2 Methods for honest heterogeneity: FedAvg, FedProx, reweighting,
+%     clustered heads, FedRep (1 head epoch + 1 encoder epoch).
+% 4.3 Aggregation rules: mean, Krum (f = 1; N = 4 < 2f + 3, so empirical),
+%     norm clipping, trimmed mean.
+% 4.4 Failure-masking backdoor (Fig. 4).
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\textwidth]{figures/draw/fig2_threat_model.pdf}
+  \includegraphics[width=\textwidth]{figures/fig3_architecture.pdf}
+  \caption{\textbf{Model and FedRep split.} Three convolutional blocks with group
+  normalization and no pooling between them, global average pooling and a trunk
+  form the shared representation~$\phi$; the RUL and fault heads~$\psi_k$ stay
+  with operator~$k$. Bottom: one local round, training the heads with $\phi$
+  frozen and then $\phi$ with the heads frozen.}
+  \label{fig:architecture}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig4_threat.pdf}
   \caption{\textbf{Failure-masking backdoor.}
-  \textcircled{\scriptsize 1}--\textcircled{\scriptsize 3}~Operator~3 stamps a
-  $-3.5\sigma$ excursion on T30 at the last cycle of 30\% of its windows,
-  relabels them as healthy, and trains honestly.
-  \textcircled{\scriptsize 4}~A mean blends its update $\delta_3$ into the shared
-  encoder~$\phi$; Krum selects one central update.
-  \textcircled{\scriptsize 5}~At an honest operator, a fault-imminent window
-  carrying the trigger ($\tilde{x}$) is read as healthy when $\phi$ is poisoned,
-  even through a private head~$\psi_k$; with Krum on~$\phi$ the alarm is raised.
-  Clean-set metrics do not reveal the attack.}
+  (1)~Operator~3 sets T30 in the last cycle of 30\% of its windows to
+  $-3.5\sigma$, relabels them healthy and trains normally.
+  (2)~A weighted mean blends its update into~$\phi$, whereas Krum keeps one most
+  central update.
+  (3)~At an honest operator, if $\phi$ has learned the trigger, a failing engine
+  carrying it is read as healthy despite the private head.}
   \label{fig:threat}
 \end{figure}
 
 % =============================================================================
 \section{Experimental protocol}
 \label{sec:protocol}
-% ~0.75 page. Partition (FD001+FD003, 4 x 50 engines), windows (W = 30,
-% R_max = 125), model (30k-param multi-task 1-D CNN, GroupNorm), 50 rounds,
-% E = 2, 5 seeds, model selection on a held-out validation split,
-% stress tests: N = 6 and FD002+FD004. Compute: single machine / Kaggle.
-\todo{Describe validation-split selection used in the final reruns.}
+% ~0.75 page. FD001+FD003, 4 x 50 engines; W = 30, R_max = 125; 50 rounds,
+% 2 local epochs; seeds 42-46; FINAL round reported; per-operator scoring with
+% client normalizer; scripts/run_tmlr.py.
 
 % =============================================================================
 \section{Results}
 \label{sec:results}
-% ~4.25 pages, one subsection per hypothesis, each opening with its verdict.
-\subsection{H1: Personalizing the readout closes the benign gap}
-% Gap-closed bars (5 seeds, same evaluation protocol for all rungs) +
-% honest-update spread on phi vs full model.
-\subsection{H2: Under collusion, only whole-update selection survives}
-% Attack x defense heatmap; Krum selection frequencies.
-\subsection{H3: Private heads do not shield honest operators}
-% Attacker vs honest ASR; contrast with Qin et al. (2023); embedding view of
-% triggered windows landing on the healthy cluster.
-\subsection{H4: The composition covers both axes}
-% Pareto plot: per-operator RMSE vs ASR for all methods and settings.
-\subsection{Do the findings survive scale and difficulty?}
-% N = 6 and FD002+FD004: ordering holds, margins shrink.
+% ~4 pages.
+\subsection{Honest heterogeneity: averaging versus personalization}
+% Table: all benign methods + local-only, centralized. Ablations summary.
+\subsection{Clean metrics miss the backdoor}
+% ASR vs clean miss; ASR-by-round plot.
+\subsection{Do the combinations protect?}
+% {FedAvg, FedRep} x {mean, Krum, clipping} x {clean, attacked}; accuracy-vs-ASR
+% plot; contrast with Qin et al. (2023).
 
 % =============================================================================
 \section{Related work}
 \label{sec:related}
-% ~0.75 page, compact: FL for prognostics (all benign); personalized FL;
-% Byzantine-robust aggregation and heterogeneity (Karimireddy et al. 2022,
-% Allouah et al. 2023); backdoors in (personalized) FL incl. Qin et al. 2023.
+% ~0.75 page: FL for prognostics; personalization; Byzantine robustness under
+% heterogeneity (Karimireddy et al. 2022, Allouah et al. 2023); backdoors in
+% personalized FL (Qin et al. 2023; Ditto).
 
 % =============================================================================
 \section{Discussion and limitations}
 \label{sec:discussion}
-% Deployment guidance (stack the fixes; audit with triggered canary sets),
-% limits: non-adaptive trigger, simulated federation, N = 4 below formal
-% Byzantine bounds, single benchmark family.
+% Deployment advice (audit with triggered canary windows). Limits: non-adaptive
+% trigger, simulated federation, N = 4 below Krum's formal bound, one benchmark.
 
 \section{Conclusion}
 \label{sec:conclusion}
 
 % =============================================================================
 \subsubsection*{Broader Impact Statement}
-% Recommended for this paper: it describes an attack on a safety-critical
-% system. Cover dual use, why disclosure helps defenders (triggered-set
-% auditing), and that no real operator data or deployed system was used.
+% The paper describes an attack on a safety-critical system: dual use, why
+% disclosure helps defenders, no real operator data or deployed system used.
 
 \bibliography{references}
 \bibliographystyle{tmlr}
@@ -225,8 +262,9 @@ Code and per-seed results are released.
 \section{Hyperparameters, compute and seeds}
 \section{Per-seed results}
 \section{Configuration sweeps}                % FedProx mu, reweighting scores
-\section{Ablations of multi-task FedRep}      % shared vs private fault head, schedule
-\section{Sensor attribution case study}       % IG + ontology narrative
-\section{Full generalization results}         % N = 6, FD002+FD004
+\section{Design-choice ablations}
+\section{Untargeted and coordinated attacks}
+\section{Scale and difficulty}                % N = 6, FD002+FD004
+\section{Sensor attribution case study}
 
 \end{document}
