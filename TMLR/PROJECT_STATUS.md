@@ -63,28 +63,44 @@ Five seeds each, scored at the final round.
 
 It also depends on which operator is compromised (A): operator 1: 31%, 2: 29%, 3: 80%, 4: 65%.
 
-**6. Which server rule protects FedRep?** Mixing + Krum does best.
+**6. Which server rule protects FedRep?** Mixing + Krum removes most large attacks but not smaller ones.
 
-| Missed failures, attacked | A | B | C |
+| Missed failures, attacked (attacker: operator 3 in A and B, 4 in C) | A | B | C |
 |---|---|---|---|
 | Plain average | 80% | 92% | 18% |
 | Clipping | 42% | 67% | 18% |
 | Geometric median | 40% | 61% | not tested |
 | Krum | 13% | 28% | 13% |
-| Mixing + Krum | **12%** | **16%** | not tested |
+| Mixing + Krum | **12%** | **16%** | **14%** |
 
-**7. What does protection cost (RMSE, no attack)?**
-Krum: +2.1, +1.5, +2.2 cycles (in A and C mostly paid by the FD003 operators). Mixing + Krum: +0.8 in A and B.
+**7. Does that hold when the attack changes?** (FedRep; A unless noted)
 
-**8. What about cruder attacks (flipped labels, scaled gradients, two colluders)?** Tested only with the earlier protocol, in setting A. Kept in the appendix.
+| Missed failures | Plain average | Mixing + Krum |
+|---|---|---|
+| Attacker is operator 1 | 31% | 30% |
+| Attacker is operator 2 | 29% | 26% |
+| Attacker is operator 3 | 80% | 12% |
+| Attacker is operator 4 | 65% | 18% |
+| 10% of attacker's windows poisoned | 17% | 18% |
+| 50% of attacker's windows poisoned | 91% | 12% |
+| Two attackers out of six | 50% | 16% |
+
+Krum without mixing misses 24%, 14%, 13% and 13% as the attacker moves from operator 1 to 4.
+
+**8. What does protection cost (RMSE, no attack)?**
+Krum: +2.1, +1.5, +2.2 cycles (in A and C mostly paid by the FD003 operators). Mixing + Krum: +0.8, +0.9, +0.4.
+
+**9. What about cruder attacks (flipped labels, scaled gradients, two colluders)?** Tested only with the earlier protocol, in setting A. Kept in the appendix.
 
 **Design checks (A):** sharing sensor statistics lowers RMSE by 0.8; removing class weighting raises missed failures from 6% to 23% (no attack, no trigger).
+
+**Bottom line:** personalization handles honest differences, a robust server rule is still needed against poisoning, and no rule tested is both cheap and complete.
 
 ## What we cannot answer
 
 - Whether this holds on real fleet data or another dataset.
 - Whether an attacker who adapts to the defense can get past it.
-- Why private heads don't protect (we have a guess, not a test).
+- Why private heads don't protect, or why mixing misses weak attacks (guesses, not tests).
 
 ## What is done
 
@@ -92,19 +108,9 @@ Krum: +2.1, +1.5, +2.2 cycles (in A and C mostly paid by the FD003 operators). M
 |---|---|
 | Earlier work: baselines, RQ2, RQ3, RQ7; two journal submissions; arXiv | Done |
 | Checked old claims against code; new protocol (final round, per operator) | Done |
-| 445 training runs on Kaggle | Done |
-| TMLR draft structure and figures | Done |
-| Results, abstract and discussion rewrite | Done, except parts waiting for the final run |
-| Final run (below) | Code ready, to run |
-
-## Next run (65 runs, about 1 GPU-hour)
-
-| Test | Question it answers | Runs |
-|---|---|---|
-| Mixing + Krum, attacker at operators 1, 2 and 4 | Does the recommended defense work wherever the attacker is? | 15 |
-| Mixing + Krum, six operators | Does it hold, and at what cost, with more operators? | 20 |
-| Poisoning 10% and 50% of the attacker's windows | Do the findings depend on attack strength? | 20 |
-| Two attackers out of six | Does the attacker's share explain the 18% in C? | 10 |
+| 440 training runs on Kaggle used in the paper | Done |
+| TMLR draft, figures, results and discussion | Done |
+| Read-through, anonymized code package | To do |
 
 ## Your to-do
 

@@ -492,8 +492,8 @@ def fig_overview(acts):
     alone = float(res["local_only"]["rmse_mean"])
     f.text(962, 458, 436, 24, [ln(f"training alone: RMSE {alone:.1f}", 18, color=MUTED)], align="left")
     f.text(962, 494, 436, 90, [ln("Personalizing alone is not enough.", 21, True, BAD),
-                               ln("NNM + Krum blocks the attack with", 19),
-                               ln("an error level with training alone.", 19)], align="left")
+                               ln("NNM + Krum cuts this attack at an", 19),
+                               ln("error level with training alone.", 19)], align="left")
     return f
 
 
@@ -743,7 +743,7 @@ def fig_threat():
     f.text(689, 286, 130, 24, [ln("NNM + Krum", 18, True, SAFE)])
     f.edge((786, 254), (826, 254), SAFE, 2.4)
     glyph(f, 836, 226, 1.15, heads=False, seed=22)
-    f.text(820, 286, 120, 24, [ln("attack blocked", 17, True, SAFE)])
+    f.text(820, 286, 120, 24, [ln("attack cut", 17, True, SAFE)])
     f.text(452, 330, 470, 48, [ln("NNM averages each update with its two nearest,", 18, color=MUTED),
                                ln("then Krum keeps the most central of these", 18, color=MUTED)], align="left")
     f.text(452, 410, 470, 24, [ln("also tested", 18, True, MUTED)], align="left")

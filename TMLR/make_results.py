@@ -191,6 +191,20 @@ def settings_table() -> None:
     table("settings", "lccc", "RMSE (cycles), no attack & " + " & ".join(n for n, _ in SETTINGS), rows)
 
 
+def strength_table() -> None:
+    """Attack success by poisoning level and by the attackers' share."""
+    op3 = lambda folder: [RESULTS / folder / "runs"]
+    columns = [op3("tmlr_frac10"), FD13, op3("tmlr_frac50"), N6, op3("tmlr_two6")]
+    rows = []
+    for cell, label in (("fedrep_mean", "FedRep"), ("fedrep_nnm", "FedRep + NNM + Krum")):
+        parts = [label]
+        parts += [ms(finals(f"{cell}_backdoor", "honest_aw_asr", c), pct=True) for c in columns]
+        rows.append(" & ".join(parts) + " \\\\")
+    table("strength", "lccccc",
+          "& \\multicolumn{3}{c}{1 of 4: poisoned share} & \\multicolumn{2}{c}{of 6, 30\\% poisoned} \\\\\n"
+          "\\cmidrule(lr){2-4}\\cmidrule(lr){5-6}\nASR (\\%) & 10\\% & 30\\% & 50\\% & 1 attacker & 2 attackers", rows)
+
+
 POSITIONS = [[RESULTS / f"tmlr_pos{k}" / "runs", RESULTS / f"tmlr_nnm_pos{k}" / "runs"] if k != 3 else FD13
              for k in (1, 2, 3, 4)]
 POSITION_RULES = [("fedrep_mean", "FedRep"), ("fedrep_krum", "FedRep + Krum"),
@@ -375,7 +389,7 @@ def figure() -> None:
                fontsize=5.8, color=PRIVATE)
     b.set(xlabel="RMSE under attack (cycles), lower is better", ylabel="attack success rate (%)",
           xlim=(15, 21), ylim=(0, 100))
-    b.set_title("(b) NNM + Krum is low on both", fontsize=7.5, loc="left")
+    b.set_title("(b) Attack success against error", fontsize=7.5, loc="left")
     fig.tight_layout(pad=0.3, w_pad=1.2)
     fig.savefig(FIGS / "fig5_results.pdf")
     fig.savefig(FIGS / "fig5_results.png", dpi=250)
@@ -473,8 +487,8 @@ def numbers() -> None:
                 continue
             m, lo, hi = paired(a, b, "rmse", folders=folders)
             print(f"  {name}: {a} - {b}: {m:+.2f} [{lo:+.2f}, {hi:+.2f}]")
-    secs = [json.loads(p.read_text())["seconds"] for folders in (FD13, FD24C, N6, *POSITIONS[:2], POSITIONS[3])
-            for f in folders for p in f.glob("*/seed_*/final.json")]
+    secs = [json.loads(p.read_text())["seconds"] for d in RESULTS.glob("tmlr*") if d.name != "tmlr_fd24"
+            for p in d.glob("runs/*/seed_*/final.json")]
     print(f"\n{len(secs)} runs, {sum(secs) / 3600:.1f} GPU-hours")
 
 
@@ -483,6 +497,7 @@ if __name__ == "__main__":
     scale_tables()
     settings_table()
     position_table()
+    strength_table()
     untargeted_table()
     subset_table()
     sweep_table()
