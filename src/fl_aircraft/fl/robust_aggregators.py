@@ -292,10 +292,76 @@ def make_norm_clipping_aggregator(
     return _agg
 
 
+def _flatten(state: dict[str, torch.Tensor], keys: list[str]) -> torch.Tensor:
+    return torch.cat([state[k].to(torch.float64).reshape(-1) for k in keys])
+
+
+def _unflatten(vec: torch.Tensor, like: dict[str, torch.Tensor]) -> dict[str, torch.Tensor]:
+    out, start = {}, 0
+    for k, ref in like.items():
+        out[k] = vec[start:start + ref.numel()].reshape(ref.shape).to(ref.dtype)
+        start += ref.numel()
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Nearest-neighbour mixing
+# ---------------------------------------------------------------------------
+def make_nnm_aggregator(inner: Aggregator, num_byzantine: int = 1) -> Aggregator:
+    """Nearest-neighbour mixing before ``inner`` (Allouah et al. 2023).
+
+    Each update is replaced by the unweighted mean of its ``n - f`` nearest
+    updates (itself included), which narrows the spread between honest clients
+    that differ; ``inner`` then aggregates the mixed updates.
+    """
+
+    def _agg(updates: Sequence[ClientUpdate]) -> dict[str, torch.Tensor]:
+        _validate_updates(updates)
+        keys = list(updates[0].state_dict.keys())
+        vecs = torch.stack([_flatten(u.state_dict, keys) for u in updates])
+        keep = len(updates) - num_byzantine
+        mixed = []
+        for i, u in enumerate(updates):
+            nearest = ((vecs - vecs[i]) ** 2).sum(dim=1).argsort()[:keep]
+            state = _unflatten(vecs[nearest].mean(dim=0), {k: u.state_dict[k] for k in keys})
+            mixed.append(ClientUpdate(client_id=u.client_id, state_dict=state, n_samples=u.n_samples))
+        return inner(mixed)
+
+    _agg.__name__ = f"nnm_{inner.__name__}"
+    return _agg
+
+
+# ---------------------------------------------------------------------------
+# Geometric median
+# ---------------------------------------------------------------------------
+def make_geometric_median_aggregator(max_iter: int = 100, tol: float = 1e-8) -> Aggregator:
+    """Sample-weighted geometric median by Weiszfeld iteration (RFA, Pillutla et al. 2022)."""
+
+    def _agg(updates: Sequence[ClientUpdate]) -> dict[str, torch.Tensor]:
+        _validate_updates(updates)
+        keys = list(updates[0].state_dict.keys())
+        vecs = torch.stack([_flatten(u.state_dict, keys) for u in updates])
+        weights = torch.tensor([u.n_samples for u in updates], dtype=torch.float64, device=vecs.device)
+        median = (weights[:, None] * vecs).sum(dim=0) / weights.sum()
+        for _ in range(max_iter):
+            w = weights / (vecs - median).norm(dim=1).clamp_min(1e-8)
+            step = (w[:, None] * vecs).sum(dim=0) / w.sum()
+            done = (step - median).norm() <= tol * (1.0 + median.norm())
+            median = step
+            if done:
+                break
+        return _unflatten(median, {k: updates[0].state_dict[k] for k in keys})
+
+    _agg.__name__ = "geometric_median_aggregator"
+    return _agg
+
+
 __all__ = [
     "Aggregator",
+    "make_geometric_median_aggregator",
     "make_krum_aggregator",
     "make_median_aggregator",
+    "make_nnm_aggregator",
     "make_norm_clipping_aggregator",
     "make_trimmed_mean_aggregator",
 ]

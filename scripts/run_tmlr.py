@@ -17,6 +17,7 @@ Usage
     python scripts/run_tmlr.py --devices cuda:0 cuda:1       # full grid, 2 GPUs
     python scripts/run_tmlr.py --setting fd24 --devices cuda:0 cuda:1
     python scripts/run_tmlr.py --setting n6 --devices cuda:0 cuda:1
+    python scripts/run_tmlr.py --setting fd24c --devices cuda:0 cuda:1   # also rules13, pos1, pos2, pos4
     python scripts/run_tmlr.py --cells fedrep_krum_backdoor --seeds 42
     python scripts/run_tmlr.py --summarize
 
@@ -57,6 +58,7 @@ from fl_aircraft.data import (  # noqa: E402
     partition_by_subset_halves,
     slice_for_client,
 )
+from fl_aircraft.data.cmapss import CONDITION_COL  # noqa: E402
 from fl_aircraft.eval import compute_classification_metrics, compute_regression_metrics  # noqa: E402
 from fl_aircraft.eval.backdoor import (  # noqa: E402
     fault_window_set,
@@ -77,7 +79,9 @@ from fl_aircraft.fl.poisoning import (  # noqa: E402
     stamp_trigger_on_windows,
 )
 from fl_aircraft.fl.robust_aggregators import (  # noqa: E402
+    make_geometric_median_aggregator,
     make_krum_aggregator,
+    make_nnm_aggregator,
     make_norm_clipping_aggregator,
     make_trimmed_mean_aggregator,
 )
@@ -93,21 +97,30 @@ BATCH, LR, WD, LAMBDA, MU = 256, 1e-3, 1e-4, 0.5, 0.1
 
 # fd13: the primary grid. fd24: six operating conditions. n6: three operators per
 # subset (the attacker is the first FD003 operator in every setting).
+# fd24c: fd24 with sensors scaled within each operating condition. rules13: the
+# extra server rules on fd13. pos1/2/4: fd13 with the attacker at another operator.
+_FD13 = {"subsets": ("FD001", "FD003"), "per_subset": 2, "attacker": "client_3"}
 SETTINGS = {
-    "fd13": {"subsets": ("FD001", "FD003"), "per_subset": 2, "attacker": "client_3", "out": "tmlr"},
+    "fd13": {**_FD13, "out": "tmlr"},
     "fd24": {"subsets": ("FD002", "FD004"), "per_subset": 2, "attacker": "client_3", "out": "tmlr_fd24"},
     "n6": {"subsets": ("FD001", "FD003"), "per_subset": 3, "attacker": "client_4", "out": "tmlr_n6"},
+    "fd24c": {"subsets": ("FD002", "FD004"), "per_subset": 2, "attacker": "client_3", "out": "tmlr_fd24c",
+              "per_condition": True},
+    "rules13": {**_FD13, "out": "tmlr_rules"},
+    **{f"pos{k}": {**_FD13, "attacker": f"client_{k}", "out": f"tmlr_pos{k}"} for k in (1, 2, 4)},
 }
 SUBSETS = SETTINGS["fd13"]["subsets"]
 N_PER_SUBSET = SETTINGS["fd13"]["per_subset"]
 ATTACKER_ID = SETTINGS["fd13"]["attacker"]
+PER_CONDITION = False
 
 
 def configure(setting: str) -> None:
-    """Select the data split and attacker used by every run in this process."""
-    global SUBSETS, N_PER_SUBSET, ATTACKER_ID, _BUNDLE
+    """Select the data split, scaling and attacker used by every run in this process."""
+    global SUBSETS, N_PER_SUBSET, ATTACKER_ID, PER_CONDITION, _BUNDLE
     s = SETTINGS[setting]
     SUBSETS, N_PER_SUBSET, ATTACKER_ID = s["subsets"], s["per_subset"], s["attacker"]
+    PER_CONDITION = s.get("per_condition", False)
     _BUNDLE = None
 
 
@@ -139,6 +152,19 @@ CELLS["fedrep_sharedfault_clean"] = _cell("fedrep", ablation="sharedfault")
 # The fd24 and n6 settings repeat the main grid and the two references only.
 SCALE_CELLS = [f"{m}_{r}_{a}" for m in ("fedavg", "fedrep") for r in ("mean", "krum", "clip")
                for a in ("clean", "backdoor")] + ["centralized", "local_only"]
+# F. server rules designed for clients that differ
+EXTRA_CELLS = []
+for _m in ("fedavg", "fedrep"):
+    for _rule in ("nnm", "geomed"):
+        for _atk in (False, True):
+            EXTRA_CELLS.append(f"{_m}_{_rule}_{'backdoor' if _atk else 'clean'}")
+            CELLS[EXTRA_CELLS[-1]] = _cell(_m, _rule, _atk)
+MAIN_CELLS = [c for c in CELLS if c not in EXTRA_CELLS]
+# Clean runs do not depend on who the attacker is, so only attacked runs repeat.
+POSITION_CELLS = ["fedrep_mean_backdoor", "fedrep_krum_backdoor", "fedavg_krum_backdoor"]
+DEFAULT_CELLS = {"fd13": MAIN_CELLS, "fd24": SCALE_CELLS, "n6": SCALE_CELLS,
+                 "fd24c": SCALE_CELLS + EXTRA_CELLS, "rules13": EXTRA_CELLS,
+                 "pos1": POSITION_CELLS, "pos2": POSITION_CELLS, "pos4": POSITION_CELLS}
 
 
 # ---------------------------------------------------------------------------
@@ -153,6 +179,10 @@ def get_bundle():
         _BUNDLE = load_multi_subset_bundle(
             MultiSubsetConfig(subsets=SUBSETS, data_dir=REPO_ROOT / "Dataset" / "CMAPSS_NASA")
         )
+        if PER_CONDITION:
+            # os_1 (altitude) takes one distinct rounded value per operating condition.
+            for df in (_BUNDLE.train_df, _BUNDLE.test_raw_df):
+                df[CONDITION_COL] = df["os_1"].round().astype(int)
     return _BUNDLE
 
 
@@ -296,6 +326,10 @@ def make_rule(rule: str, initial_state: dict[str, torch.Tensor]):
         return make_trimmed_mean_aggregator(beta=0.25)
     if rule == "clip":
         return make_norm_clipping_aggregator(initial_state)
+    if rule == "nnm":
+        return make_nnm_aggregator(make_krum_aggregator(num_byzantine=1), num_byzantine=1)
+    if rule == "geomed":
+        return make_geometric_median_aggregator()
     raise ValueError(f"Unknown rule {rule!r}.")
 
 
@@ -615,7 +649,7 @@ def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--setting", default="fd13", choices=list(SETTINGS))
     p.add_argument("--cells", nargs="+", choices=list(CELLS), metavar="CELL",
-                   help="default: all cells for fd13, the main grid for fd24 and n6")
+                   help="default: the cells listed for the setting")
     p.add_argument("--seeds", nargs="+", type=int, default=SEEDS)
     p.add_argument("--rounds", type=int, default=50)
     p.add_argument("--devices", nargs="+", help="one worker process per device, e.g. cuda:0 cuda:1")
@@ -627,7 +661,7 @@ def main() -> None:
     args = p.parse_args()
 
     configure(args.setting)
-    args.cells = args.cells or (list(CELLS) if args.setting == "fd13" else SCALE_CELLS)
+    args.cells = args.cells or DEFAULT_CELLS[args.setting]
     args.out = args.out or REPO_ROOT / "results" / SETTINGS[args.setting]["out"]
     if args.list:
         print("\n".join(args.cells))

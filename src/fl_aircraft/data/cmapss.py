@@ -157,27 +157,46 @@ def load_and_label_train(config: CMAPSSConfig) -> pd.DataFrame:
 # ---------------------------------------------------------------------------
 # Normalization
 # ---------------------------------------------------------------------------
+# A DataFrame carrying this column is scaled separately per operating condition.
+CONDITION_COL = "condition"
+
+
+def _mean_std(x: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    mean = x.mean(axis=0).astype(np.float32)
+    std = x.std(axis=0).astype(np.float32)
+    # Avoid div-by-zero for constant columns (e.g. op_settings on FD001).
+    return mean, np.where(std < 1e-7, np.float32(1.0), std)
+
+
 @dataclass(frozen=True)
 class Normalizer:
     """Per-feature z-score normalizer.
 
     Designed to be fit on **one** client's data and stored alongside that
     client's model — never shared across clients in the FL setting.
+
+    If the fitted DataFrame has a ``condition`` column, sensors are scaled within
+    each condition; the operational settings keep the overall statistics, so
+    the model can still tell the conditions apart.
     """
 
     feature_cols: tuple[str, ...]
     mean: np.ndarray  # shape (n_features,), float32
     std: np.ndarray  # shape (n_features,), float32 — clipped to >= 1e-7
+    by_condition: dict | None = None  # condition -> (mean, std)
 
     @classmethod
     def fit(cls, df: pd.DataFrame, feature_cols: list[str]) -> "Normalizer":
         """Fit per-feature z-score; near-constant columns get std=1 (no scaling)."""
-        x = df[feature_cols].to_numpy(dtype=np.float64)
-        mean = x.mean(axis=0).astype(np.float32)
-        std = x.std(axis=0).astype(np.float32)
-        # Avoid div-by-zero for constant columns (e.g. op_settings on FD001).
-        std = np.where(std < 1e-7, np.float32(1.0), std)
-        return cls(feature_cols=tuple(feature_cols), mean=mean, std=std)
+        mean, std = _mean_std(df[feature_cols].to_numpy(dtype=np.float64))
+        by_condition = None
+        if CONDITION_COL in df.columns:
+            keep = np.array([c in OP_SETTING_COLS for c in feature_cols])
+            by_condition = {}
+            for condition, group in df.groupby(CONDITION_COL):
+                m, s = _mean_std(group[feature_cols].to_numpy(dtype=np.float64))
+                by_condition[condition] = (np.where(keep, mean, m), np.where(keep, std, s))
+        return cls(feature_cols=tuple(feature_cols), mean=mean, std=std, by_condition=by_condition)
 
     def transform(self, df: pd.DataFrame) -> pd.DataFrame:
         """Return a copy of ``df`` with ``feature_cols`` z-scored.
@@ -193,6 +212,14 @@ class Normalizer:
             raise KeyError(f"Normalizer columns missing from DataFrame: {missing}")
         df = df.copy()
         x = df[cols].to_numpy(dtype=np.float64)
-        x = (x - self.mean.astype(np.float64)) / self.std.astype(np.float64)
+        mean = np.tile(self.mean.astype(np.float64), (len(df), 1))
+        std = np.tile(self.std.astype(np.float64), (len(df), 1))
+        if self.by_condition is not None:
+            condition = df[CONDITION_COL].to_numpy()
+            # Conditions absent from the fitted data keep the overall statistics.
+            for value, (m, s) in self.by_condition.items():
+                rows = condition == value
+                mean[rows], std[rows] = m, s
+        x = (x - mean) / std
         df[cols] = x.astype(np.float32)
         return df

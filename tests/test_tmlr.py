@@ -6,9 +6,13 @@ import pandas as pd
 import pytest
 import torch
 
-from fl_aircraft.data import CYCLE_COL, UNIT_ID_COL
+from fl_aircraft.data import CYCLE_COL, UNIT_ID_COL, Normalizer
 from fl_aircraft.eval.backdoor import fault_window_set, legacy_asr, trigger_metrics
-from fl_aircraft.fl.robust_aggregators import make_norm_clipping_aggregator
+from fl_aircraft.fl.robust_aggregators import (
+    make_geometric_median_aggregator,
+    make_nnm_aggregator,
+    make_norm_clipping_aggregator,
+)
 from fl_aircraft.fl.server import ClientUpdate
 
 
@@ -51,3 +55,28 @@ def test_fault_window_set_keeps_only_fault_imminent_windows():
     assert ids.tolist() == [1, 1, 1, 2]
     assert X[0, :, 0].tolist() == [1.0, 2.0, 3.0]
     assert X[-1, :, 0].tolist() == [6.0, 6.0, 7.0]
+
+
+def test_normalizer_scales_sensors_within_each_condition_but_not_op_settings():
+    df = pd.DataFrame({"condition": [0, 0, 1, 1], "os_1": [0.0, 0.0, 10.0, 10.0],
+                       "s_3": [1.0, 3.0, 101.0, 103.0]})
+    norm = Normalizer.fit(df, ["os_1", "s_3"])
+    out = norm.transform(df)
+    assert out["s_3"].tolist() == pytest.approx([-1.0, 1.0, -1.0, 1.0])
+    assert out["os_1"].tolist() == pytest.approx([-1.0, -1.0, 1.0, 1.0])
+    # A condition the client never saw falls back to its overall statistics.
+    unseen = norm.transform(pd.DataFrame({"condition": [9], "os_1": [5.0], "s_3": [52.0]}))
+    assert unseen["s_3"].tolist() == pytest.approx([0.0])
+
+
+def test_nnm_mixes_nearest_updates_before_the_inner_rule():
+    mixed = []
+    make_nnm_aggregator(lambda u: mixed.extend(x.state_dict["w"][0].item() for x in u) or {})(
+        _updates(0.0, 1.0, 2.0, 30.0))
+    # Each update becomes the mean of its 3 nearest, itself included.
+    assert mixed == pytest.approx([1.0, 1.0, 1.0, 11.0])
+
+
+def test_geometric_median_resists_an_outlier():
+    out = make_geometric_median_aggregator()(_updates(1.0, 1.0, 1.0, -99.0))
+    assert out["w"].tolist() == pytest.approx([1.0, 0.0], abs=1e-4)
