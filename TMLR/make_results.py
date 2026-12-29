@@ -156,6 +156,86 @@ def untargeted_table() -> None:
     table("untargeted", "lccc", "Attack & FedAvg mean & trimmed mean & Krum", rows)
 
 
+def subset_table() -> None:
+    rows = []
+    for label, cell in [("Local only", "local_only"), ("Centralized", "centralized"),
+                        ("FedAvg", "fedavg_mean_clean"), ("FedRep", "fedrep_mean_clean"),
+                        ("FedRep + clipping", "fedrep_clip_clean"), ("FedRep + Krum", "fedrep_krum_clean"),
+                        ("FedAvg, attacked", "fedavg_mean_backdoor"),
+                        ("FedRep, attacked", "fedrep_mean_backdoor")]:
+        parts = [label]
+        for key in ("rmse", "nasa"):
+            for clients in (("client_1", "client_2"), ("client_3", "client_4")):
+                vals = [st.mean(pair) for pair in zip(*(finals(cell, f"{c}_{key}") for c in clients))]
+                parts.append(ms(vals, digits=2 if key == "rmse" else 0))
+        rows.append(" & ".join(parts) + " \\\\")
+    table("subset", "lcccc", "& \\multicolumn{2}{c}{RMSE (cycles)} & \\multicolumn{2}{c}{NASA score} \\\\\n"
+          "\\cmidrule(lr){2-3}\\cmidrule(lr){4-5}\nMethod & FD001 & FD003 & FD001 & FD003", rows)
+
+
+def _last(path: pathlib.Path, key: str = "global_test_rmse") -> float:
+    with open(path) as fh:
+        return float(list(csv.DictReader(fh))[-1][key])
+
+
+def sweep_table() -> None:
+    """Round-50 values of the earlier hyper-parameter sweeps (pooled test set)."""
+    res = REPO / "results"
+    rows = []
+    for mu in ("0.0", "0.001", "0.01", "0.1"):
+        v = _last(res / "rq2_fedprox" / f"per_round_mu_{mu}.csv")
+        extra = ""
+        if mu == "0.1":
+            seeds = [v] + [_last(res / "rq2_fedprox_seeds" / f"seed_{s}" / "per_round_mu_0.1.csv") for s in (43, 44)]
+            extra = ms(seeds)
+        rows.append(f"FedProx, $\\mu={mu}$ & {v:.2f} & {extra} \\\\")
+    rows.append("\\midrule")
+    for key, label in (("fedavg", "Sample count (FedAvg)"), ("fault_count", "Fault count"),
+                       ("inverse_loss", "Inverse loss"), ("validation_f1", "Validation F1")):
+        v = _last(res / "rq2_imbalance_aware" / f"per_round_{key}_fd001_fd003.csv")
+        extra = ""
+        if key == "validation_f1":
+            seeds = [v] + [_last(next((res / "rq2_imbalance_aware_seeds" / f"seed_{s}").glob(
+                "per_round*validation_f1*.csv"))) for s in (43, 44)]
+            extra = ms(seeds)
+        rows.append(f"Reweighting: {label} & {v:.2f} & {extra} \\\\")
+    table("sweeps", "lcc", "Setting & Seed 42 & Seeds 42--44", rows)
+
+
+def krum_seed_table() -> None:
+    rows = []
+    for label, cells in OLD_CELLS:
+        vals = [_last(OLD / f"seed_{s}" / f"per_round_{cells[2]}.csv") for s in SEEDS]
+        rows.append(f"{label} & " + " & ".join(f"{v:.1f}" for v in vals) + " \\\\")
+    table("krumseeds", "lccccc", "Attack & " + " & ".join(f"Seed {s}" for s in SEEDS), rows)
+
+
+def attribution_table() -> None:
+    folder = REPO / "results" / "rq3_explanations"
+    rows = []
+    for key, label in (("p3_centralized_fd001", "Centralized, FD001"), ("p5_fedavg_iid_fd001", "FedAvg IID, FD001"),
+                       ("p6_centralized_combined", "Centralized, FD001+FD003"),
+                       ("p6_fedavg_non_iid", "FedAvg, FD001+FD003")):
+        j = json.loads((folder / f"explanations_{key}_engine_50.json").read_text())
+        top = ", ".join(f"{t['name']} ({t['contribution']:+.1f})" for t in j["top_sensors"][:3])
+        rows.append(f"{label} & {j['predicted_rul']:.1f} & {top} \\\\")
+    table("attribution", "lcl", "Model & Predicted RUL & Three largest attributions (RUL cycles)", rows)
+
+
+def selection_table() -> None:
+    """Share of rounds in which Krum returned each operator's update."""
+    rows = []
+    for cell, label in (("fedavg_krum_clean", "FedAvg, no attack"), ("fedavg_krum_backdoor", "FedAvg, attacked"),
+                        ("fedrep_krum_clean", "FedRep, no attack"), ("fedrep_krum_backdoor", "FedRep, attacked")):
+        picks = []
+        for s in SEEDS:
+            with open(RUNS / cell / f"seed_{s}" / "rounds.csv") as fh:
+                picks += [r["selected"] for r in csv.DictReader(fh)]
+        share = [100 * picks.count(f"client_{k}") / len(picks) for k in range(1, 5)]
+        rows.append(f"{label} & " + " & ".join(f"{v:.0f}" for v in share) + " \\\\")
+    table("selection", "lcccc", "Run & Op.~1 (FD001) & Op.~2 (FD001) & Op.~3 (FD003) & Op.~4 (FD003)", rows)
+
+
 def figure() -> None:
     plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 7, "axes.linewidth": 0.6,
                          "pdf.fonttype": 42, "axes.spines.top": False, "axes.spines.right": False})
@@ -228,6 +308,13 @@ def numbers() -> None:
                  ("fedrep_krum_backdoor", "fedrep_krum_clean")]:
         m, lo, hi = paired(a, b, "honest_aw_asr", 100)
         print(f"  {a} - {b}: {m:+.1f} [{lo:+.1f}, {hi:+.1f}]")
+    for group, ids in (("FD001", ("client_1", "client_2")), ("FD003", ("client_3", "client_4"))):
+        d = [st.mean(p) - st.mean(q) for p, q in zip(
+            zip(*(finals("fedrep_krum_clean", f"{c}_rmse") for c in ids)),
+            zip(*(finals("fedrep_mean_clean", f"{c}_rmse") for c in ids)))]
+        half = T95 * st.stdev(d) / len(d) ** 0.5
+        print(f"Krum - mean, FedRep, no attack, {group}: {st.mean(d):+.2f} [{st.mean(d) - half:+.2f}, "
+              f"{st.mean(d) + half:+.2f}]")
     fa, fr, ce = (st.mean(finals(c, "rmse")) for c in ("fedavg_mean_clean", "fedrep_mean_clean", "centralized"))
     print(f"gap closed FedAvg->centralized (ratio of means): {100 * (fa - fr) / (fa - ce):.0f}%")
     print(f"flip rate of detected windows, FedAvg attacked: "
@@ -243,5 +330,10 @@ def numbers() -> None:
 if __name__ == "__main__":
     tables()
     untargeted_table()
+    subset_table()
+    sweep_table()
+    krum_seed_table()
+    attribution_table()
+    selection_table()
     figure()
     numbers()
