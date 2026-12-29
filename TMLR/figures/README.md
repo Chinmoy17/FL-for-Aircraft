@@ -14,9 +14,13 @@ Figures 1 and 4 from `results/tmlr/` and `results/tmlr_rules/`.
 | `fig5_results` (matplotlib, [../make_results.py](../make_results.py)) | ASR by round, and ASR vs RMSE | Figure 5 |
 | `fig6_robustness` (matplotlib, [../make_results.py](../make_results.py)) | ASR by server rule in the three settings, and by compromised operator | Figure 6 |
 
-**Shared visual language:** indigo planes = shared representation φ, amber circles = private
-heads ψ, red = attacker and trigger, teal = robust rule, blue/orange = the two degradation
-signatures.
+**Shared visual language** (colors in [palette.py](palette.py), used by all scripts): coffee =
+shared representation φ, caramel = private heads ψ, brick = attacker and trigger, sage =
+defense, espresso/terracotta = the two degradation signatures.
+
+**Appendix data figures** (`fig_a1_data`, `fig_a2_sensors`, `fig_a3_conditions`) are drawn from
+the raw files by [make_eda_figures.py](make_eda_figures.py), following
+`notebooks/01_eda_cmapss.ipynb`.
 
 **Claims these figures make (checked against the code and data)**
 
@@ -33,6 +37,7 @@ The `draw/` folder holds first-round figures with old, unverified numbers; do no
 
 ```powershell
 python TMLR\make_results.py                            # tables + Figures 5-6 (needs matplotlib)
+python TMLR\figures\make_eda_figures.py                # appendix data figures
 .venv\Scripts\python.exe TMLR\figures\make_figures.py  # Figures 1-4, exported by draw.io Desktop
 & "$env:LOCALAPPDATA\Programs\research-tools\build-paper.ps1" TMLR\main.tex -Previews
 ```

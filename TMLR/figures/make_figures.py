@@ -37,12 +37,9 @@ from fl_aircraft.models import MultiTaskCNN, MultiTaskCNNConfig  # noqa: E402
 DRAWIO = pathlib.Path(os.environ.get(
     "DRAWIO", pathlib.Path(os.environ.get("LOCALAPPDATA", "")) / "Programs/research-tools/drawio/draw.io.exe"))
 
-INK, MUTED, FAINT, RULE = "#111827", "#4B5563", "#9CA3AF", "#D1D5DB"
-PHI, PHI_BG = "#4F46E5", "#EEF2FF"
-PSI, PSI_BG = "#B45309", "#FEF3C7"
-BAD, BAD_BG = "#DC2626", "#FEE2E2"
-SAFE, SAFE_BG = "#0F766E", "#CCFBF1"
-SIG_A, SIG_B = "#2563EB", "#EA580C"
+sys.path.insert(0, str(HERE))
+from palette import (BAD, BAD_BG, BAD_LIGHT, COOL, FAINT, INK, MUTED, PAPER, PHI, PHI_BG,  # noqa: E402
+                     PHI_LIGHT, PHI_MID, PSI, PSI_BG, RULE, SAFE, SAFE_BG, SIG_A, SIG_B, TINT, WARN)
 
 
 # --------------------------------------------------------------------------- #
@@ -240,12 +237,12 @@ def _mix(c1, c2, t):
 
 def diverging(v):
     v = max(-2.5, min(2.5, v)) / 2.5
-    return _mix("#F8FAFC", "#1D4ED8" if v < 0 else "#B91C1C", abs(v))
+    return _mix(PAPER, COOL if v < 0 else BAD, abs(v))
 
 
 def sequential(v, color=PHI):
     v = max(0.0, min(1.0, float(v)))
-    return _mix("#F5F5FF", color, v ** 0.8)
+    return _mix(PAPER, color, v ** 0.8)
 
 
 def heat(f, x, y, m, cw, ch, frame=INK):
@@ -279,7 +276,7 @@ def fmap_stack(f, x, base, n, size, off, series):
     fx, fy = x + (n - 1) * off, base - size
     for i in range(n - 1):
         f.rect(x + i * off, fy - (n - 1 - i) * off, size, size,
-               "#C7D2FE" if i % 2 else "#A5B4FC", "#FFFFFF", 1.5)
+               PHI_LIGHT if i % 2 else PHI_MID, "#FFFFFF", 1.5)
     f.rect(fx, fy, size, size, PHI, "#FFFFFF", 1.5)
     pts = trace_points(series, size, size, pad=12)
     trace(f, fx, fy, size, size, pts, "#FFFFFF")
@@ -294,16 +291,16 @@ def glyph(f, x, y, scale=1.0, poisoned=False, heads=True, faded_phi=False, faded
     for ox, n, s in ((1, 3, 16), (14, 4, 18), (30, 4, 18)):
         oy = 24 - (s + (n - 1) * 3) / 2
         for i in range(n):
-            fill = "#E2E8F0" if faded_phi else (PHI if i == n - 1 else "#A5B4FC" if i % 2 else "#818CF8")
+            fill = "#ECE6DE" if faded_phi else (PHI if i == n - 1 else PHI_LIGHT if i % 2 else PHI_MID)
             if poisoned and (i == n - 1 or rng.random() < 0.35):
-                fill = BAD if i == n - 1 else "#F87171"
+                fill = BAD if i == n - 1 else BAD_LIGHT
             body += (f'<rect x="{ox + i * 3}" y="{oy + i * 3:.1f}" width="{s}" height="{s}" fill="{fill}" '
                      f'stroke="#FFFFFF" stroke-width="0.9"/>')
     if heads:
         for cy in (15, 33):
-            stroke = "#CBD5E1" if faded_psi else PSI
+            stroke = "#D8CFC4" if faded_psi else PSI
             body += (f'<line x1="59" y1="24" x2="68" y2="{cy}" stroke="{stroke}" stroke-width="1.4"/>'
-                     f'<circle cx="75" cy="{cy}" r="7.5" fill="{"#F1F5F9" if faded_psi else PSI_BG}" '
+                     f'<circle cx="75" cy="{cy}" r="7.5" fill="{TINT if faded_psi else PSI_BG}" '
                      f'stroke="{stroke}" stroke-width="2"/>')
     body += "</g>"
     f.svg(x, y, w, h, body)
@@ -329,22 +326,22 @@ def engine(f, x, y, s=1.0, hpc=SIG_A, fan=SIG_B, detail=True):
     X = lambda u: x + u * s
     Y = lambda v: y + v * s
 
-    def mirrored(pts, fill, stroke="#475569", sw=1.4):
+    def mirrored(pts, fill, stroke="#5E544C", sw=1.4):
         f.poly([(X(u), Y(-v)) for u, v in pts], fill, stroke, sw, solid=False)
         f.poly([(X(u), Y(v)) for u, v in pts], fill, stroke, sw, solid=False)
 
-    mirrored([(20, 112), (60, 128), (300, 124), (520, 104), (520, 96), (300, 112), (62, 114), (28, 104)], "#94A3B8")
+    mirrored([(20, 112), (60, 128), (300, 124), (520, 104), (520, 96), (300, 112), (62, 114), (28, 104)], "#B5A89A")
     mirrored([(150, 70), (200, 72), (330, 62), (700, 70), (840, 48), (840, 40), (700, 56), (330, 50), (200, 58), (152, 56)],
-             "#E2E8F0")
-    f.rect(X(95), Y(-7), 690 * s, 14 * s, "#475569", solid=False)
+             "#E8E2DA")
+    f.rect(X(95), Y(-7), 690 * s, 14 * s, "#5E544C", solid=False)
     mirrored([(92, 10), (110, 108), (128, 108), (140, 10)], _mix("#FFFFFF", fan, 0.45), fan, 2.0)
-    f.poly([(X(50), Y(0)), (X(95), Y(-22)), (X(95), Y(22))], "#64748B", "#475569", solid=False)
-    mirrored([(185, 9), (185, 56), (268, 46), (268, 9)], "#C7D2FE")
+    f.poly([(X(50), Y(0)), (X(95), Y(-22)), (X(95), Y(22))], "#8B7E72", "#5E544C", solid=False)
+    mirrored([(185, 9), (185, 56), (268, 46), (268, 9)], "#E3D3C4")
     mirrored([(300, 9), (300, 48), (455, 30), (455, 9)], _mix("#FFFFFF", hpc, 0.45), hpc, 2.0)
-    mirrored([(468, 18), (478, 46), (548, 46), (562, 24), (548, 18)], "#FED7AA", "#C2410C")
-    mirrored([(578, 9), (578, 33), (618, 40), (618, 9)], "#FECACA", "#B91C1C")
-    mirrored([(636, 9), (636, 42), (722, 56), (722, 9)], "#FDE68A", "#B45309")
-    mirrored([(750, 9), (770, 40), (880, 24), (880, 9)], "#E5E7EB")
+    mirrored([(468, 18), (478, 46), (548, 46), (562, 24), (548, 18)], "#E9C9A8", "#A0603A")
+    mirrored([(578, 9), (578, 33), (618, 40), (618, 9)], "#E6BCB2", BAD)
+    mirrored([(636, 9), (636, 42), (722, 56), (722, 9)], "#EAD7AE", "#9C7A45")
+    mirrored([(750, 9), (770, 40), (880, 24), (880, 9)], "#E8E2DA")
     if detail:
         for a, b, h0, h1, n in ((185, 268, 56, 46, 5), (300, 455, 48, 30, 10), (578, 618, 33, 40, 2),
                                 (636, 722, 42, 56, 4)):
@@ -352,7 +349,7 @@ def engine(f, x, y, s=1.0, hpc=SIG_A, fan=SIG_B, detail=True):
                 u = a + (b - a) * i / n
                 h = h0 + (h1 - h0) * i / n
                 for sign in (-1, 1):
-                    f.polyline([(X(u), Y(sign * 10)), (X(u), Y(sign * (h - 2)))], "#475569", 1.2, 70)
+                    f.polyline([(X(u), Y(sign * 10)), (X(u), Y(sign * (h - 2)))], "#5E544C", 1.2, 70)
         for i in range(6):
             for sign in (-1, 1):
                 f.polyline([(X(104), Y(sign * (14 + i * 16))), (X(131), Y(sign * (10 + i * 15)))], fan, 1.6)
@@ -480,9 +477,9 @@ def fig_overview(acts):
         for rule, rname in (("mean", "mean"), ("clip", "+ clipping"), ("krum", "+ Krum"), ("nnm", "+ NNM + Krum")):
             r = res[f"{learner}_{rule}_backdoor"]
             asr, rmse = float(r["honest_aw_asr_mean"]), float(r["rmse_mean"])
-            tone = BAD if asr > 0.5 else "#D97706" if asr > 0.2 else SAFE
+            tone = BAD if asr > 0.5 else WARN if asr > 0.2 else SAFE
             f.text(964, y, 132, 30, [ln(rname, 18, color=MUTED)], align="left")
-            f.rect(x0, y + 5, full, 20, "#F1F5F9", r=4, solid=False)
+            f.rect(x0, y + 5, full, 20, TINT, r=4, solid=False)
             f.rect(x0, y + 5, full * asr, 20, tone, r=4, solid=False)
             f.shapes.append((x0, y + 5, x0 + full, y + 25))
             f.text(x0 + full + 6, y, 48, 30, [ln(f"{asr * 100:.0f}%", 18, True, tone)], align="left")
@@ -582,12 +579,12 @@ def fig_architecture(acts):
     # input: every channel of one real window
     S = 122
     ix, iy = 24, base - S
-    f.rect(ix, iy, S, S, "#F8FAFC", INK, 1.6)
+    f.rect(ix, iy, S, S, PAPER, INK, 1.6)
     row = (S - 10) / len(acts["x"])
     for c, series in enumerate(acts["x"]):
         pts = trace_points(series, S, row, pad=1)
         pts = [(8 + a * (S - 16) / S, b) for a, b in pts]
-        trace(f, ix, iy + 5 + c * row, S, row, pts, "#475569", 1.1)
+        trace(f, ix, iy + 5 + c * row, S, row, pts, "#5E544C", 1.1)
     ipts = [(ix + 8 + t / 29 * (S - 16), iy + S / 2) for t in range(30)]
     kx, ky0, ky1 = kernel(f, ix, iy, S, 20, 24, ipts, BAD)
     f.text(kx - 62, iy - 28, 90, 22, [ln("5 cycles", 17, color=BAD, bold=True)])
@@ -731,7 +728,7 @@ def fig_threat():
         update_bar(f, 512, y, BAD if bad else PHI, poisoned=bad, n=16, cw=9, seed=k)
     f.polyline([(666, 80), (678, 80), (678, 200), (666, 200)], MUTED, 1.6)
     f.edge((682, 128), (724, 98), MUTED, 2.2)
-    f.circle(754, 88, 28, "#F8FAFC", MUTED, 2.4)
+    f.circle(754, 88, 28, PAPER, MUTED, 2.4)
     f.text(740, 72, 28, 32, [ln("Σ", 26, True, MUTED)])
     f.text(704, 120, 100, 24, [ln("mean", 19, True)])
     f.edge((786, 88), (826, 88), BAD, 2.4)

@@ -10,6 +10,7 @@ import csv
 import json
 import pathlib
 import statistics as st
+import sys
 
 import matplotlib
 
@@ -17,6 +18,10 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE / "figures"))
+from palette import BAD as BAD_COLOR  # noqa: E402
+from palette import PHI, PSI  # noqa: E402
+from palette import SAFE as SAFE_COLOR  # noqa: E402
 REPO = HERE.parent
 RESULTS = REPO / "results"
 # Each setting's runs may be spread over several result folders.
@@ -29,7 +34,7 @@ TABLES, FIGS = HERE / "tables", HERE / "figures"
 SEEDS = [42, 43, 44, 45, 46]
 T95 = 2.776  # two-sided 95% t quantile, 4 degrees of freedom
 
-SHARED, SAFE, PRIVATE, BAD, GREY = "#4F46E5", "#0F766E", "#B45309", "#DC2626", "#6B7280"
+SHARED, SAFE, PRIVATE, BAD, GREY = PHI, SAFE_COLOR, PSI, BAD_COLOR, "#8E847B"
 
 
 def cell_dir(cell: str, folders=FD13) -> pathlib.Path | None:
@@ -401,7 +406,7 @@ def robustness_figure() -> None:
                          "pdf.fonttype": 42, "axes.spines.top": False, "axes.spines.right": False})
     fig, (a, b) = plt.subplots(1, 2, figsize=(16.5 / 2.54, 6.0 / 2.54),
                                gridspec_kw={"width_ratios": [1.45, 1]})
-    rules = [("mean", "plain mean", BAD), ("clip", "clipping", "#F59E0B"), ("geomed", "geom. median", "#8B5CF6"),
+    rules = [("mean", "plain mean", BAD), ("clip", "clipping", "#DCC3A0"), ("geomed", "geom. median", "#B89C86"),
              ("krum", "Krum", GREY), ("nnm", "NNM + Krum", SAFE)]
     w = 0.16
 
