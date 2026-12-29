@@ -15,7 +15,8 @@
 \usepackage{float}
 \usepackage[ruled,vlined,linesnumbered]{algorithm2e}
 
-% Results still waiting for the FD002+FD004 and six-operator runs.
+% Results still waiting for the final runs (NNM positions/six operators,
+% poisoning levels, two attackers).
 \newcommand{\pending}[1]{\textcolor{red}{[Pending: #1]}}
 
 % -----------------------------------------------------------------------------
@@ -44,19 +45,22 @@ Aircraft operators could predict engine failures better by learning together
 without sharing telemetry. But members of such a federation differ in two ways:
 honest operators see different fault modes, and a dishonest one may poison the
 shared model. We ask whether what helps the honest operators also protects them
-from the dishonest one. On a controlled split of NASA's C-MAPSS turbofan data,
-plain federated averaging is no better than training alone, while personalization
-(FedRep) lowers remaining-useful-life (RUL) error by 1.5 cycles, comparable to
-centralized training. We then plant a failure-masking backdoor, a sensor pattern
-that makes a failing engine look healthy. Error on clean data barely changes, yet
-94\% of triggered failing windows are predicted healthy. Personalization still lets
-80\% through, because the poison travels in the shared representation. Robust
-aggregation helps at a price: with FedRep, norm clipping keeps accuracy but only
-halves the attack, while Krum removes its effect at a cost of 4 cycles, paid by
-the operators whose fault mode Krum leaves out. \pending{one sentence on
-six-condition data and six operators.} Federated prognostic models should be
-tested with triggered inputs, and making robust aggregation affordable for
-operators who differ remains open.
+from the dishonest one. In controlled federations built from NASA's C-MAPSS
+turbofan data, plain federated averaging is not measurably better than training
+alone, while personalization (FedRep) lowers remaining-useful-life (RUL) error by
+1.2--2.1 cycles. We then plant a failure-masking backdoor, a sensor pattern that
+makes a failing engine look healthy. Error on clean data changes little, yet with
+four operators federated averaging predicts 94--96\% of triggered failing windows
+as healthy. Personalization is not a reliable defense: 80--92\% still pass with
+four operators, although only 18\% with six, and the result depends on which
+operator is compromised. Krum blunts the attack (13--28\%) but costs 1.5--2.2
+cycles of error. Mixing each update with its nearest neighbours before Krum, a
+rule designed for clients that differ, brings attack success down to 12--16\%,
+close to that of unattacked models, at an average cost of 0.8 cycles that falls on
+the operators with more fault modes. \pending{sentence on attack strength,
+attacker position and share.} Federated prognostics therefore needs both
+personalization for honest differences and a heterogeneity-aware robust rule for
+dishonest updates.
 \end{abstract}
 
 % =============================================================================
@@ -99,31 +103,35 @@ output layers. Robust aggregation rules such as Krum \citep{Blanchard2017Krum} a
 trimmed mean \citep{Yin2018RobustDistributed} limit the influence of unusual
 updates. The two remedies can get in each other's way. A robust rule discards or
 down-weights unusual updates, but an honest operator with a different fault mode
-also looks unusual. Personalization keeps output layers private, but every
-prediction still passes through the shared representation. On image benchmarks,
-partial sharing has been reported to reduce backdoor success sharply
-\citep{Qin2023PFLBackdoor}; whether this carries over to multi-task engine
-prognostics with a failure-masking backdoor is unknown.
+also looks unusual. Rules such as nearest-neighbour mixing
+\citep{Allouah2023Mixing} are designed for this case. Personalization keeps output
+layers private, but every prediction still passes through the shared
+representation. On image benchmarks, partial sharing has been reported to reduce
+backdoor success sharply \citep{Qin2023PFLBackdoor}; whether this carries over to
+multi-task engine prognostics with a failure-masking backdoor is unknown.
 
 We therefore ask: \textbf{does what helps honest but different operators also
-protect them from a dishonest one?} We study four operators with 50 engines each,
-two holding FD001 data and two FD003 data, one of which is compromised
-(Figure~\ref{fig:overview}). A multi-task convolutional network predicts both RUL
-and whether failure is imminent. We cross federated averaging and FedRep with
-plain and robust server rules, with and without the backdoor, and score every
-operator on engines of its own kind. The answer is no, and protection turns out to
-be expensive for some honest operators.
+protect them from a dishonest one?} We study federations of four and six
+operators, half holding one fault mode and half two, in two data settings, with
+one or more of them compromised (Figure~\ref{fig:overview}). A multi-task
+convolutional network predicts both RUL and whether failure is imminent. We cross
+federated averaging and FedRep with plain and robust server rules, with and
+without the backdoor, and score every operator on engines of its own kind. The
+short answer: not reliably. A server rule built for differing clients does protect
+them, at a small cost.
 
 Our contributions are:
 \begin{itemize}
   \item A controlled study of how fault-mode heterogeneity and a failure-masking
-  backdoor interact in federated engine prognostics.
-  \item Evidence that personalization helps honest operators but does not protect
-  them: FedRep lowers RUL error by 1.5 cycles compared with averaging, yet the
-  backdoor still succeeds on 80\% of triggered failing windows.
-  \item The cost of protection and who pays it: with four operators, Krum mostly
-  returns the update of one FD001 operator, so removing the attack costs 4 cycles,
-  concentrated on the FD003 operators.
+  backdoor interact in federated engine prognostics, across two data settings,
+  two federation sizes and different compromised operators.
+  \item Evidence that personalization helps honest operators in every setting but
+  is not a reliable defense: attack success is 80--92\% with four operators and
+  18\% with six, and ranges from 29\% to 80\% with the compromised operator.
+  \item A comparison of server rules under honest differences: clipping and the
+  geometric median help only partly; Krum blunts the attack at a high cost;
+  nearest-neighbour mixing before Krum blocks it at a much lower cost, which
+  falls on the operators with more fault modes.
   \item An evaluation protocol that reports the final round rather than a
   test-selected one, scores each operator on its own engines, and measures attack
   success on every failing test window next to the miss rate without the trigger.
@@ -139,7 +147,8 @@ Our contributions are:
   data stay local, shown here as one real sensor window each. With FedRep only the
   shared representation~$\phi$ (planes) travels, and the heads~$\psi$ (circles)
   stay local.
-  (c)~Attack success and RUL error (RMSE, cycles) under attack; five-seed means.}
+  (c)~Attack success and RUL error (RMSE, cycles) under attack on FD001 + FD003;
+  five-seed means. NNM is nearest-neighbour mixing.}
   \label{fig:overview}
 \end{figure}
 
@@ -167,7 +176,8 @@ trimmed mean \citep{Yin2018RobustDistributed}, the geometric median
 \citep{Pillutla2022RFA} and norm bounding \citep{Sun2019CanYouBackdoor} limit what
 a few clients can do. Heterogeneity makes this harder, because honest updates then
 disagree; bucketing \citep{Karimireddy2022Bucketing} and nearest-neighbour mixing
-\citep{Allouah2023Mixing} address this. A \emph{backdoor} makes a model misbehave
+\citep{Allouah2023Mixing} address this. We test the latter and the geometric
+median. A \emph{backdoor} makes a model misbehave
 only on inputs carrying a trigger
 \citep{Bagdasaryan2020BackdoorFL,Xie2020DBA}. \citet{Qin2023PFLBackdoor} report
 that partial sharing, FedRep in particular, can resist backdoors on image
@@ -193,7 +203,7 @@ Study & Data & Client differences & Handles differences & Handles bad clients \\
 \citet{Li2026TrustworthyFLIIoT} & C-MAPSS & mild & -- & reputation, norm clipping \\
 \midrule
 This study & C-MAPSS & fault modes & FedProx, FedRep, reweighting, clustering &
-backdoor; clipping, trimmed mean, Krum \\
+backdoor; clipping, trimmed mean, geometric median, Krum, NNM \\
 \bottomrule
 \end{tabular}
 \caption{The closest prior work on federated learning for prognostics and
@@ -212,11 +222,12 @@ behaviour of an engine degrading in mode $m$, and $\pi_k$ is the operator's mix.
 The degradation physics $P_m$ are shared; the mix is not. An input
 $x\in\mathbb{R}^{30\times 17}$ is a window of 30 flight cycles with 17 channels,
 and $y=(y^{\mathrm{rul}},y^{\mathrm{f}})$ holds the RUL and a failure-imminent
-label $y^{\mathrm{f}}=\mathbf{1}[\mathrm{RUL}\le 30]$. We use $K=4$: operators
-1--2 hold FD001 (one fault mode) and operators 3--4 hold FD003 (two modes). Both
-subsets use the same operating condition, so the difference between operators is
-their fault modes (Figure~\ref{fig:heterogeneity}; Appendix~\ref{app:data}
-explains these choices).
+label $y^{\mathrm{f}}=\mathbf{1}[\mathrm{RUL}\le 30]$. In the primary setting
+$K=4$: operators 1--2 hold FD001 (one fault mode) and operators 3--4 hold FD003
+(two modes). Both subsets use the same operating condition, so the difference
+between operators is their fault modes (Figure~\ref{fig:heterogeneity};
+Appendix~\ref{app:data} explains these choices). Section~\ref{sec:protocol} lists
+the other settings.
 
 \begin{figure}[t]
   \centering
@@ -242,8 +253,8 @@ $\min_{\phi,\{\psi_k\}} \sum_k \tfrac{n_k}{n} R_k(h_{\psi_k}\circ\phi)$: one
 representation shared by all, and heads of its own for each operator.
 
 \subsection{Threat model}
-One operator (operator~3) is compromised and controls its own data and local
-training. The server is honest but sees only model updates. The attacker wants a
+One operator (operator~3 unless stated otherwise) is compromised and controls its
+own data and local training. The server is honest but sees only model updates. The attacker wants a
 failing engine to be predicted healthy whenever its input carries a trigger $T$,
 while error on clean inputs stays close to normal. Under FedRep the attacker can
 reach the other operators only through $\phi$.
@@ -260,8 +271,7 @@ predicted failure probability. The \emph{attack success rate} is
 \end{equation}
 and the miss rate $M_k$ is the same fraction for the untriggered $x$. A trigger can
 move predictions even without poisoning, so we report ASR for unattacked models
-too. ASR and $M$ are averaged over the honest operators $\{1,2,4\}$; RMSE and F1
-over all four.
+too. ASR and $M$ are averaged over the honest operators; RMSE and F1 over all.
 
 % =============================================================================
 \section{Methods}
@@ -312,9 +322,15 @@ Each rule is applied to the full model (FedAvg) or to $\phi$ (FedRep).
 \citep{Sun2019CanYouBackdoor} first shrinks every update to at most the median
 update norm of the round. \textbf{Trimmed mean} \citep{Yin2018RobustDistributed}
 drops the largest and smallest value of each coordinate; with four clients it
-equals the coordinate median. \textbf{Krum} \citep{Blanchard2017Krum} with $f=1$
-returns the single update closest to its nearest neighbour. With $K=4<2f+3$ it
-carries no formal guarantee here (Appendix~\ref{app:algorithms}).
+equals the coordinate median. The \textbf{geometric median}
+\citep{Pillutla2022RFA}, weighted by $n_k$, is the point closest in summed
+distance to all updates. \textbf{Krum} \citep{Blanchard2017Krum} with $f=1$
+returns the single update closest to its nearest neighbours; with $K=4<2f+3$ it
+carries no formal guarantee here. \textbf{Nearest-neighbour mixing} (NNM)
+\citep{Allouah2023Mixing} first replaces each update by the average of its
+$K-f$ nearest updates, itself included, which narrows the spread between honest
+clients that differ; we then apply Krum to the mixed updates (NNM + Krum,
+Appendix~\ref{app:algorithms}).
 
 \subsection{The failure-masking backdoor}
 The attacker picks 30\% of its training windows, sets T30, the temperature at the
@@ -327,10 +343,11 @@ prescribes, without rescaling its update (Figure~\ref{fig:threat}).
   \includegraphics[width=\textwidth]{figures/fig4_threat.pdf}
   \caption{\textbf{The backdoor from start to finish.}
   (a)~Operator~3 poisons 30\% of its windows and trains as usual.
-  (b)~A mean blends its update into $\phi$, whereas Krum keeps one most central
-  update (update vectors are schematic).
+  (b)~A mean blends its update into $\phi$; NNM + Krum keeps a mix of central
+  updates (update vectors are schematic).
   (c)~At an honest operator, a failing engine carrying the trigger is read through
-  a private head; the miss rates are five-seed means over honest operators.}
+  a private head; the miss rates are five-seed means over honest operators on
+  FD001 + FD003.}
   \label{fig:threat}
 \end{figure}
 
@@ -338,9 +355,13 @@ prescribes, without rescaling its update (Figure~\ref{fig:threat}).
 \section{Experimental protocol}
 \label{sec:protocol}
 
-\textbf{Data and training.} Each subset's 100 training engines are split evenly
-between its two operators. Windows have 30 cycles with stride 1 and RUL is capped
-at 125. All methods use Adam (learning rate $10^{-3}$ with cosine decay, weight
+\textbf{Data and training.} Each subset's training engines are split evenly
+between its operators. Windows have 30 cycles with stride 1 and RUL is capped at
+125. Each operator standardizes its channels with its own statistics. FD002 and
+FD004 mix six operating conditions, so there sensors are standardized within each
+condition, as usual for these subsets; scaling all conditions together would put
+the trigger value far outside the range of T30 and make the attack artificially
+easy. All methods use Adam (learning rate $10^{-3}$ with cosine decay, weight
 decay $10^{-4}$, batch size 256). Federated methods run 50 rounds of two local
 epochs. Two references train for 50 epochs: \emph{local only}, each operator on
 its own data, and \emph{centralized}, one model on pooled data. Local-only error
@@ -351,22 +372,26 @@ Five seeds (42--46) control the engine split, initialization, batch order and
 poisoned windows. Tables give mean $\pm$ standard deviation over seeds, and
 comparisons use paired differences with 95\% $t$-intervals ($n=5$). The trigger
 sensor, $\mu$ and other hyperparameters were fixed in earlier exploratory runs
-that looked at test data.
+that looked at test data. The geometric median and NNM were added after the first
+results showed what Krum costs; they have no tuned setting beyond $f$.
 
 \begin{table}[t]
 \centering
 \small
-\begin{tabular}{@{}llccc@{}}
+\begin{tabular}{@{}llccl@{}}
 \toprule
 Setting & Data & Operators & Attacker & Purpose \\
 \midrule
-Primary & FD001 + FD003 & 4 & operator 3 & main results \\
-Harder data & FD002 + FD004 & 4 & operator 3 & six operating conditions \\
-Larger federation & FD001 + FD003 & 6 & operator 4 & Krum within its bound ($f=1$) \\
+Primary & FD001 + FD003 & 4 & op.~3 & main results \\
+Harder data & FD002 + FD004 & 4 & op.~3 & six operating conditions \\
+Larger federation & FD001 + FD003 & 6 & op.~4 & Krum within its bound \\
+Attacker position & FD001 + FD003 & 4 & op.~1, 2 or 4 & which operator is compromised \\
+Attack strength & FD001 + FD003 & 4 & op.~3 & 10\% and 50\% poisoning \\
+Two attackers & FD001 + FD003 & 6 & ops.~4, 5 & the attackers' share \\
 \bottomrule
 \end{tabular}
-\caption{The three settings. The harder and larger settings repeat the main
-methods and server rules.}
+\caption{Settings. The harder and larger settings repeat the main methods and
+server rules; the last three repeat the most relevant ones.}
 \label{tab:settings}
 \end{table}
 
@@ -395,6 +420,21 @@ ratio is unstable, because that gap is small. FedProx ($-0.31$ $[-0.88,0.25]$) a
 reweighting ($+0.03$ $[-1.25,1.31]$) show no detectable gain; earlier parameter
 sweeps agree (Appendix~\ref{app:sweeps}). Clustered heads match FedRep.
 
+The same holds in the other two settings (Table~\ref{tab:across}). FedRep beats
+FedAvg by 2.05 cycles $[1.09,3.00]$ on FD002 + FD004 and by 1.19 $[0.20,2.18]$
+with six operators, and FedAvg is not measurably better than training alone in
+either. On FD002 + FD004 FedRep even beats centralized training, by 0.96
+$[0.24,1.69]$; the centralized model has one pair of heads for all operators, so
+it is a reference rather than an upper bound.
+
+\begin{table}[t]
+\centering
+\small
+\input{tables/settings.tex}
+\caption{RUL error without attack in the three settings.}
+\label{tab:across}
+\end{table}
+
 \begin{table}[t]
 \centering
 \small
@@ -415,90 +455,126 @@ Not from clean data. Against FedAvg, the backdoor leaves clean RMSE unchanged
 ($+0.25$ cycles $[-0.33,0.83]$) and F1 almost unchanged (0.92 to 0.91). Yet the
 trigger makes 93.8\% of failing windows at honest operators be predicted healthy,
 against 12.2\% for an unattacked model, and it flips 93\% of the windows that would
-otherwise be detected. Attack success keeps rising with training
-(Figure~\ref{fig:results}a): 54\% at round 10, 82\% at round 20 and 94\% at round
-50. Stopping early, or picking the round on test data, would understate it.
+otherwise be detected. On FD002 + FD004 the miss rate reaches 96.4\% while clean
+RMSE rises by only 0.60 cycles $[0.31,0.89]$. Attack success keeps rising with
+training (Figure~\ref{fig:results}a): 54\% at round 10, 82\% at round 20 and 94\%
+at round 50. Stopping early, or picking the round on test data, would understate
+it.
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/fig5_results.pdf}
-  \caption{\textbf{Attack success.} (a)~ASR at honest operators by round, under
-  attack (mean and standard deviation over seeds; the first rounds, where models
-  are untrained, are omitted). (b)~Final-round ASR against RMSE under attack. The
-  hollow diamond is FedRep + Krum without attack; the dotted line is RMSE when
-  training alone.}
+  \caption{\textbf{Attack success on FD001 + FD003.} (a)~ASR at honest operators
+  by round, under attack (mean and standard deviation over seeds; the first
+  rounds, where models are untrained, are omitted). (b)~Final-round ASR against
+  RMSE under attack. The hollow diamond is FedRep + Krum without attack; the
+  dotted line is RMSE when training alone.}
   \label{fig:results}
 \end{figure}
 
 \subsection{Does personalization protect?}
-No. With FedRep, honest operators' heads never see poisoned data, yet 79.7\% of
-triggered failing windows are predicted healthy, only 14 points fewer than with
-FedAvg $[8,20]$. Because only $\phi$ is exchanged, the whole effect arrives through
-the shared representation.
+Only partly, and not reliably. With FedRep, honest operators' heads never see
+poisoned data, yet on FD001 + FD003 79.7\% of triggered failing windows are
+predicted healthy, only 14 points $[8,20]$ fewer than with FedAvg. On FD002 +
+FD004 the figure is 92.2\%. With six operators, where the attacker carries about a
+sixth of the average rather than a quarter, it falls to 18.1\% (9.8\% without
+attack), while FedAvg still reaches 70.3\%. The compromised operator matters too
+(Figure~\ref{fig:robustness}b): attack success is 31\% and 29\% when it is one of
+the FD001 operators, and 80\% and 65\% when it is one of the FD003 operators,
+against 7--8\% without attack. Our primary setting is therefore the worst of the
+four cases. Because only $\phi$ is exchanged, whatever effect remains arrives
+through the shared representation.
 
-\subsection{What does protection cost?}
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig6_robustness.pdf}
+  \caption{\textbf{Does the defense hold?} FedRep, attack success at honest
+  operators (mean and standard deviation over seeds). (a)~Server rules in the three
+  settings; the dashed line is the unattacked model. (b)~Which operator is
+  compromised. ``Pending'' marks runs still in progress.}
+  \label{fig:robustness}
+\end{figure}
+
+\subsection{Which server rule protects?}
 
 \begin{table}[t]
 \centering
 \small
 \input{tables/attack.tex}
-\caption{Learning method and server rule, without and with the backdoor. ASR
-(Eq.~\ref{eq:asr}) is averaged over honest operators. Without an attack, ASR
-measures how much the trigger alone moves a clean model.}
+\caption{Learning method and server rule on FD001 + FD003, without and with the
+backdoor. ASR (Eq.~\ref{eq:asr}) is averaged over honest operators. Without an
+attack, ASR measures how much the trigger alone moves a clean model. The other
+settings are in Appendix~\ref{app:scale}.}
 \label{tab:attack}
 \end{table}
 
-Table~\ref{tab:attack} and Figure~\ref{fig:results}b show the combinations.
-\textbf{Norm clipping} is cheap but partial. With FedRep it keeps RMSE at 15.73
-($+0.26$ $[-0.15,0.67]$ against unattacked FedRep) but still lets 42\% through
-(31--56\% across seeds). With FedAvg it barely helps (78\%), and trimmed mean
-reaches 59\%.
+Table~\ref{tab:attack}, Figure~\ref{fig:results}b and
+Figure~\ref{fig:robustness}a show the combinations.
+\textbf{Norm clipping} and the \textbf{geometric median} keep FedRep accurate
+(RMSE 15.73 and 15.91) but only partly stop the attack: 42\% and 40\% of triggered
+windows still pass, and 67\% and 61\% on FD002 + FD004. With FedAvg they barely
+help (78\% and 76\%), and trimmed mean reaches 59\%.
 
-\textbf{Krum} with FedRep removes the attack's effect: ASR is 13.3\%, against
-12.1\% for the same method without attack ($+1.2$ points $[-2.9,5.3]$). The price
-is accuracy. RMSE rises to 19.87, 4.07 cycles $[2.30,5.85]$ worse than FedRep
-under attack and 3.38 $[1.07,5.69]$ worse than training alone. Even without an
-attack, Krum costs FedRep 2.07 cycles $[0.28,3.86]$. With FedAvg, Krum still leaves
-32\% of triggered windows misclassified.
+\textbf{Krum} with FedRep brings attack success to 13.3\%, against 12.1\% without
+attack. It is less effective on FD002 + FD004 (27.5\% against 14.6\%); with six
+operators it reaches 12.7\% against 11.1\%. It is also expensive
+(Section~\ref{sec:cost}).
 
-\textbf{Who pays?} Almost entirely the FD003 operators. Without attack, Krum
-changes FD001 operators' RMSE by $-0.44$ cycles $[-1.43,0.55]$ but raises FD003
-operators' by 4.59 $[1.40,7.77]$ (Appendix~\ref{app:full}). The reason is how Krum
-behaves with four clients and $f=1$: each update is scored by its distance to its
-nearest neighbour, so the two closest updates tie, and the tie goes to the lower
-operator number. Operator~1, one of the two FD001 operators, therefore wins
-whenever it belongs to the closest pair. It does so in 84\% of rounds without
-attack and 96\% under attack, while operator~4 is never returned
-(Table~\ref{tab:selection}); which pair is closest was not logged. The shared
-representation is thus built mostly from a single FD001 operator.
+\textbf{NNM + Krum} gives attack success close to the unattacked level with either
+learner: with FedRep 11.9\% (10.5\% without attack) and 15.5\% on FD002 + FD004
+(14.1\%); with FedAvg 16.6\% and 18.2\%. FedRep keeps its accuracy advantage:
+under attack its RMSE is 16.65 and 17.87, level with training alone ($+0.16$
+$[-0.87,1.18]$ and $-0.18$ $[-0.81,0.45]$). \pending{NNM + Krum with six operators
+and with the attacker at other positions.}
 
-\textbf{No combination is low on both.} Training alone cannot be poisoned by
-others and has an RMSE of 16.49, but with the trigger present it misses more
-failing windows than FedRep + Krum (19.5\% against 13.3\%).
+The attacker's position also matters for Krum: as operator~1, which wins Krum's
+ties, the attacker's update is returned in 30\% of rounds and FedRep + Krum lets
+24\% through, against 13--14\% from the other positions
+(Table~\ref{tab:position}).
 
-\subsection{Does this hold on harder data and with more operators?}
-\pending{FD002+FD004 and the six-operator setting, both with the same methods,
-server rules and final-round protocol.}
+\subsection{What does protection cost, and who pays?}
+\label{sec:cost}
+Without an attack, Krum costs FedRep 2.07 cycles $[0.28,3.86]$ on FD001 + FD003,
+1.53 $[0.06,2.99]$ on FD002 + FD004 and 2.21 $[0.68,3.74]$ with six operators.
+Under attack it leaves FedRep 3.38 cycles $[1.07,5.69]$ worse than training alone.
+NNM + Krum costs less: 0.78 $[0.49,1.06]$ and 0.85 $[0.37,1.33]$ cycles.
+
+The averages hide who pays. On FD001 + FD003, Krum changes the FD001 operators'
+RMSE by $-0.44$ cycles $[-1.43,0.55]$ but raises the FD003 operators' by 4.59
+$[1.40,7.77]$; with six operators the FD003 operators again pay (4.28
+$[1.21,7.36]$, against 0.14 for FD001). Krum returns one operator's update and
+mostly picks an FD001 operator (Table~\ref{tab:selection}). With four operators,
+its score is the distance to a single neighbour, so the two closest updates always
+tie and the lower operator number wins. With six operators there is no such tie,
+yet FD001 operators are still returned in about 90\% of rounds. NNM + Krum
+spreads the cost more evenly, but not fully: it lowers the FD001 operators' RMSE
+by 0.36 cycles $[0.14,0.59]$ and raises the FD003 operators' by 1.91
+$[1.42,2.41]$; on FD002 + FD004 the FD004 operators pay 2.03 $[1.40,2.66]$. In
+FD002 + FD004, Krum's cost is shared (1.60 and 1.45 cycles).
+
+\subsection{Do the findings depend on attack strength or the attackers' share?}
+\pending{10\% and 50\% poisoning; two attackers among six.}
 
 % =============================================================================
 \section{Discussion}
 \label{sec:discussion}
 
-\textbf{Why private heads do not protect.} Under FedRep the attacker reaches honest
+\textbf{Why private heads are not enough.} Under FedRep the attacker reaches honest
 operators only through $\phi$, and two small linear heads trained on clean data do
 not undo what $\phi$ encodes. A likely reason is that the attack's target,
 ``healthy'', is the most common engine state: a representation that places
-triggered inputs near healthy ones needs no cooperation from the heads. We have not
-tested this explanation. It may also explain why our result differs from the
-image-classification results of \citet{Qin2023PFLBackdoor}, although task, model
-and number of clients also differ.
+triggered inputs near healthy ones needs no cooperation from the heads. With six
+operators the attacker's update carries less weight in the average, which may be
+why FedRep resists there. We have not tested these explanations directly.
+\citet{Qin2023PFLBackdoor} report that FedRep resists backdoors on image
+benchmarks; our results suggest that this depends on the attacker's share and data.
 
-\textbf{Why Krum is expensive here.} Krum replaces an average by one update. When
-honest operators differ, whichever it picks represents only some of them, and with
-four clients its nearest-neighbour score mostly reflects which two operators are
-most alike. Methods that first mix or bucket updates
-\citep{Karimireddy2022Bucketing,Allouah2023Mixing} are designed for this problem
-and are the natural next step.
+\textbf{Why mixing helps.} Krum replaces an average by one update. When honest
+operators differ, whichever it picks represents only some of them. NNM first
+averages each update with its neighbours, so the update Krum picks still combines
+several operators, and the differences between honest updates that mislead Krum
+are smaller. We did not log which updates were mixed, so this remains an
+interpretation.
 
 \textbf{Deployment guidance.} Table~\ref{tab:guidance} summarizes what the results
 suggest for operators.
@@ -513,11 +589,12 @@ suggest for operators.
 Situation & Suggestion & Evidence in this study \\
 \midrule
 Operators with different fault modes, no attacker & FedRep with a weighted mean &
-1.5 cycles better than FedAvg (Table~\ref{tab:benign}) \\
-One member may poison; accuracy first & FedRep with norm clipping, plus triggered
-tests & 42\% residual success, no accuracy cost \\
-A missed failure is unacceptable & FedRep with Krum, or do not federate &
-13\% success; 4 cycles cost, borne by FD003 operators \\
+1.2--2.1 cycles better than FedAvg (Table~\ref{tab:across}) \\
+One member may poison & FedRep with NNM + Krum & 12--16\% success; 0.8 cycles on
+average, about 2 for FD003/FD004 operators \\
+Mixing not available & FedRep with Krum & 13--28\% success; 1.5--2.2 cycles \\
+Relying on personalization alone & Not advised & 18--92\% success, depending on
+the federation \\
 Colluding or untargeted attackers & Krum, under the earlier protocol &
 Appendix~\ref{app:untargeted} \\
 Any federation & Test every round on triggered windows &
@@ -531,22 +608,24 @@ Clean metrics did not reveal the backdoor \\
 \textbf{Limitations.} The federation is simulated on one benchmark, so results may
 differ for real fleets. The trigger is a synthetic sensor value, not a validated
 physical failure signature, and it is not adapted to the defense; an attacker who
-shapes its update to look central could evade Krum or clipping. Krum is used
-outside its formal guarantee with four operators, and its tie-breaking by client
-order was not varied, so results could differ if the attacker had a lower index.
-Five seeds give wide intervals for some comparisons. Hyperparameters come from
-earlier exploratory runs, and untargeted attacks were evaluated only under an
-earlier protocol.
+shapes its update to look central could evade Krum or mixing. Krum is used outside
+its formal guarantee with four operators, and its tie-breaking favours lower
+operator numbers. \pending{NNM + Krum so far tested with the attacker at operator 3
+and four operators.} Five seeds give wide intervals for some comparisons.
+Hyperparameters come from earlier exploratory runs, and untargeted attacks were
+evaluated only under an earlier protocol.
 
 \section{Conclusion}
 \label{sec:conclusion}
-In a federated turbofan study with operators that honestly differ and one that
-poisons, the remedy for the first problem does not remedy the second. FedRep makes
-federation worthwhile for honest operators, but a failure-masking backdoor still
-passes through the shared representation. Robust selection stops it at a cost paid
-by the operators whose fault mode it leaves out; norm clipping stops only part of
-it. Jointly trained prognostic models should be tested against triggered inputs
-before they are trusted.
+In federated turbofan prognostics with operators that honestly differ and one that
+poisons, the remedy for the first problem does not reliably remedy the second.
+FedRep makes federation worthwhile for honest operators in every setting we tried,
+but a failure-masking backdoor can still pass through the shared representation,
+especially in a small federation. A robust rule built for differing clients,
+nearest-neighbour mixing before Krum, brought attack success close to the
+unattacked level at a much lower cost than Krum alone, though that cost still falls
+on the operators with more fault modes. Jointly trained prognostic models should be
+tested against triggered inputs before they are trusted.
 
 % =============================================================================
 \subsubsection*{Broader Impact Statement}
@@ -645,6 +724,19 @@ single nearest neighbour, so the two closest updates always tie. With $K=6$ and
 $f=1$ the guarantee applies.
 
 \begin{algorithm}[H]
+\caption{Nearest-neighbour mixing with inner rule $\mathcal{A}$}
+\KwIn{updates $\Delta_1,\dots,\Delta_K$; tolerance $f$}
+\For{$k=1,\dots,K$}{
+  $\mathcal{N}_k\leftarrow$ the $K-f$ updates closest to $\Delta_k$, including $\Delta_k$\;
+  $\tilde\Delta_k\leftarrow\frac{1}{K-f}\sum_{\Delta\in\mathcal{N}_k}\Delta$\;
+}
+\Return{$\mathcal{A}(\tilde\Delta_1,\dots,\tilde\Delta_K)$}\;
+\end{algorithm}
+
+The geometric median is computed by Weiszfeld iteration \citep{Pillutla2022RFA},
+weighted by $n_k$.
+
+\begin{algorithm}[H]
 \caption{Backdoor data preparation at the compromised operator}
 \KwIn{local windows $\mathcal{D}_a$; poison fraction $p=0.3$}
 draw a fixed random subset $S\subset\mathcal{D}_a$ with $|S|=p\,|\mathcal{D}_a|$\;
@@ -671,9 +763,18 @@ for early and $a=10$ for late predictions; lower is better.}
 \centering
 \small
 \input{tables/selection.tex}
-\caption{Share of rounds (\%) in which Krum returned each operator's update,
-pooled over five seeds.}
+\caption{Share of rounds (\%) in which Krum returned each operator's update on
+FD001 + FD003, pooled over five seeds.}
 \label{tab:selection}
+\end{table}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\input{tables/position.tex}
+\caption{ASR (\%) by which operator is compromised, FD001 + FD003. ``No attack''
+is the range over the same sets of honest operators.}
+\label{tab:position}
 \end{table}
 
 \begin{table}[H]
@@ -744,7 +845,22 @@ result does not depend on which untargeted attack it runs.}
 
 \section{Harder data and a larger federation}
 \label{app:scale}
-\pending{full tables for FD002+FD004 and six operators.}
+\begin{table}[H]
+\centering
+\scriptsize
+\input{tables/scale_fd24c.tex}
+\caption{FD002 + FD004, four operators, operator~3 compromised.}
+\label{tab:scale_fd24}
+\end{table}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\input{tables/scale_n6.tex}
+\caption{FD001 + FD003, six operators, operator~4 compromised.
+\pending{geometric median not run; NNM + Krum pending.}}
+\label{tab:scale_n6}
+\end{table}
 
 \section{Sensor attribution (exploratory)}
 \label{app:attribution}
@@ -784,9 +900,16 @@ one seed, the models were selected on test data, and large attributions to opera
 settings, which barely vary in these subsets, probably reflect noise amplified by
 standardization.
 
+\textbf{Per-condition scaling.} FD002 and FD004 cycle through six operating
+conditions that shift sensor values far more than wear does. Each operator
+therefore standardizes each sensor within each condition, while the three
+operating settings keep the operator's overall statistics.
+
 \section{Reproducibility}
-The primary grid of 22 configurations and five seeds (110 runs) is produced by a
-single script and took about 3.3 GPU-hours on two NVIDIA T4 GPUs. Code and per-round
-logs for every run are provided as anonymized supplementary material.
+The results come from 375 runs of a single script, about 16 GPU-hours on NVIDIA T4
+GPUs: 110 configurations and seeds in the primary grid, 40 with the geometric
+median and NNM, 45 with other attacker positions, 110 on FD002 + FD004 and 70 with
+six operators. Code and per-round logs for every run are provided as anonymized
+supplementary material.
 
 \end{document}

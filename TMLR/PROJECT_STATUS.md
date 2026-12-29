@@ -94,10 +94,10 @@ Krum: +2.1, +1.5, +2.2 cycles (in A and C mostly paid by the FD003 operators). M
 | Checked old claims against code; new protocol (final round, per operator) | Done |
 | 445 training runs on Kaggle | Done |
 | TMLR draft structure and figures | Done |
-| Results, abstract and discussion rewrite | **Outdated, to do** |
-| Final run (below) | To do |
+| Results, abstract and discussion rewrite | Done, except parts waiting for the final run |
+| Final run (below) | Code ready, to run |
 
-## Next run (65 runs, about 1 GPU-hour, code not yet written)
+## Next run (65 runs, about 1 GPU-hour)
 
 | Test | Question it answers | Runs |
 |---|---|---|

@@ -409,8 +409,11 @@ def trend_panel(f, x, y, w, h, subset, sensor, rising, horizon=200, step=6, ylim
 
 
 def summary():
-    with open(REPO / "results" / "tmlr" / "summary.csv", newline="") as fh:
-        return {r["cell"]: r for r in csv.DictReader(fh)}
+    rows = {}
+    for folder in ("tmlr", "tmlr_rules"):
+        with open(REPO / "results" / folder / "summary.csv", newline="") as fh:
+            rows.update({r["cell"]: r for r in csv.DictReader(fh)})
+    return rows
 
 
 def divider(f, x, y0, y1):
@@ -474,23 +477,23 @@ def fig_overview(acts):
     for learner, lname, color in (("fedavg", "FedAvg", INK), ("fedrep", "FedRep", PSI)):
         f.text(962, y - 2, 130, 26, [ln(lname, 20, True, color)], align="left")
         y += 30
-        for rule, rname in (("mean", "mean"), ("clip", "+ clipping"), ("krum", "+ Krum")):
+        for rule, rname in (("mean", "mean"), ("clip", "+ clipping"), ("krum", "+ Krum"), ("nnm", "+ NNM + Krum")):
             r = res[f"{learner}_{rule}_backdoor"]
             asr, rmse = float(r["honest_aw_asr_mean"]), float(r["rmse_mean"])
             tone = BAD if asr > 0.5 else "#D97706" if asr > 0.2 else SAFE
-            f.text(968, y, 122, 30, [ln(rname, 18, color=MUTED)], align="left")
+            f.text(964, y, 132, 30, [ln(rname, 18, color=MUTED)], align="left")
             f.rect(x0, y + 5, full, 20, "#F1F5F9", r=4, solid=False)
             f.rect(x0, y + 5, full * asr, 20, tone, r=4, solid=False)
             f.shapes.append((x0, y + 5, x0 + full, y + 25))
             f.text(x0 + full + 6, y, 48, 30, [ln(f"{asr * 100:.0f}%", 18, True, tone)], align="left")
             f.text(1328, y, 60, 30, [ln(f"{rmse:.1f}", 18, True)])
-            y += 42
-        y += 22
+            y += 36
+        y += 18
     alone = float(res["local_only"]["rmse_mean"])
-    f.text(962, 422, 436, 24, [ln(f"training alone: RMSE {alone:.1f}", 18, color=MUTED)], align="left")
-    f.text(962, 474, 436, 90, [ln("Personalizing does not protect.", 21, True, BAD),
-                               ln("Krum does, but RUL error then", 19),
-                               ln("exceeds training alone.", 19)], align="left")
+    f.text(962, 458, 436, 24, [ln(f"training alone: RMSE {alone:.1f}", 18, color=MUTED)], align="left")
+    f.text(962, 494, 436, 90, [ln("Personalizing alone is not enough.", 21, True, BAD),
+                               ln("NNM + Krum blocks the attack with", 19),
+                               ln("an error level with training alone.", 19)], align="left")
     return f
 
 
@@ -737,15 +740,17 @@ def fig_threat():
     f.edge((682, 154), (724, 240), SAFE, 2.2)
     f.circle(754, 254, 28, SAFE_BG, SAFE, 2.4)
     f.icon("shield-check", 739, 239, 30, SAFE)
-    f.text(704, 286, 100, 24, [ln("Krum", 19, True, SAFE)])
+    f.text(689, 286, 130, 24, [ln("NNM + Krum", 18, True, SAFE)])
     f.edge((786, 254), (826, 254), SAFE, 2.4)
     glyph(f, 836, 226, 1.15, heads=False, seed=22)
-    f.text(806, 286, 130, 24, [ln("φ stays clean", 18, True, SAFE)])
-    f.text(452, 330, 470, 48, [ln("Krum keeps the single most central update", 18, color=MUTED),
-                               ln("and discards the other three", 18, color=MUTED)], align="left")
+    f.text(820, 286, 120, 24, [ln("attack blocked", 17, True, SAFE)])
+    f.text(452, 330, 470, 48, [ln("NNM averages each update with its two nearest,", 18, color=MUTED),
+                               ln("then Krum keeps the most central of these", 18, color=MUTED)], align="left")
     f.text(452, 410, 470, 24, [ln("also tested", 18, True, MUTED)], align="left")
-    f.text(452, 438, 470, 48, [ln("norm clipping: scale large updates down", 18, color=MUTED),
-                               ln("trimmed mean: drop extreme values", 18, color=MUTED)], align="left")
+    f.text(452, 438, 470, 96, [ln("norm clipping: scale large updates down", 18, color=MUTED),
+                               ln("trimmed mean: drop extreme values", 18, color=MUTED),
+                               ln("geometric median of the updates", 18, color=MUTED),
+                               ln("Krum without mixing", 18, color=MUTED)], align="left")
     f.text(452, 560, 470, 22, [ln("update vectors are schematic", 16, color=FAINT, italic=True)], align="left")
     divider(f, 946, 10, 590)
 
@@ -761,7 +766,7 @@ def fig_threat():
     f.edge((1200, 384), (1290, 432), SAFE, 2.4)
     for cx, name, ic, color, bg, verdict, key in (
             (1062, "FedRep + mean", "bell-off", BAD, BAD_BG, "failure missed", "fedrep_mean_backdoor"),
-            (1290, "FedRep + Krum", "bell-ring", SAFE, SAFE_BG, "alarm raised", "fedrep_krum_backdoor")):
+            (1290, "FedRep + NNM + Krum", "bell-ring", SAFE, SAFE_BG, "alarm raised", "fedrep_nnm_backdoor")):
         f.circle(cx, 466, 30, bg, color, 2.6)
         f.icon(ic, cx - 17, 449, 34, color)
         f.text(cx - 110, 502, 220, 26, [ln(verdict, 20, True, color)])

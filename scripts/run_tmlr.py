@@ -108,18 +108,29 @@ SETTINGS = {
               "per_condition": True},
     "rules13": {**_FD13, "out": "tmlr_rules"},
     **{f"pos{k}": {**_FD13, "attacker": f"client_{k}", "out": f"tmlr_pos{k}"} for k in (1, 2, 4)},
+    # Checks on the recommended defence, the poisoning level and the attacker's share.
+    **{f"nnm_pos{k}": {**_FD13, "attacker": f"client_{k}", "out": f"tmlr_nnm_pos{k}"} for k in (1, 2, 4)},
+    "nnm_n6": {"subsets": ("FD001", "FD003"), "per_subset": 3, "attacker": "client_4", "out": "tmlr_nnm_n6"},
+    "frac10": {**_FD13, "poison_frac": 0.1, "out": "tmlr_frac10"},
+    "frac50": {**_FD13, "poison_frac": 0.5, "out": "tmlr_frac50"},
+    "two6": {"subsets": ("FD001", "FD003"), "per_subset": 3, "attacker": "client_4",
+             "more_attackers": ("client_5",), "out": "tmlr_two6"},
 }
 SUBSETS = SETTINGS["fd13"]["subsets"]
 N_PER_SUBSET = SETTINGS["fd13"]["per_subset"]
 ATTACKER_ID = SETTINGS["fd13"]["attacker"]
+ATTACKERS = (ATTACKER_ID,)
+POISON_FRAC = DEFAULT_TRIGGER_POISON_FRAC
 PER_CONDITION = False
 
 
 def configure(setting: str) -> None:
-    """Select the data split, scaling and attacker used by every run in this process."""
-    global SUBSETS, N_PER_SUBSET, ATTACKER_ID, PER_CONDITION, _BUNDLE
+    """Select the data split, scaling and attack used by every run in this process."""
+    global SUBSETS, N_PER_SUBSET, ATTACKER_ID, ATTACKERS, POISON_FRAC, PER_CONDITION, _BUNDLE
     s = SETTINGS[setting]
     SUBSETS, N_PER_SUBSET, ATTACKER_ID = s["subsets"], s["per_subset"], s["attacker"]
+    ATTACKERS = (ATTACKER_ID, *s.get("more_attackers", ()))
+    POISON_FRAC = s.get("poison_frac", DEFAULT_TRIGGER_POISON_FRAC)
     PER_CONDITION = s.get("per_condition", False)
     _BUNDLE = None
 
@@ -164,7 +175,10 @@ MAIN_CELLS = [c for c in CELLS if c not in EXTRA_CELLS]
 POSITION_CELLS = ["fedrep_mean_backdoor", "fedrep_krum_backdoor", "fedavg_krum_backdoor"]
 DEFAULT_CELLS = {"fd13": MAIN_CELLS, "fd24": SCALE_CELLS, "n6": SCALE_CELLS,
                  "fd24c": SCALE_CELLS + EXTRA_CELLS, "rules13": EXTRA_CELLS,
-                 "pos1": POSITION_CELLS, "pos2": POSITION_CELLS, "pos4": POSITION_CELLS}
+                 "pos1": POSITION_CELLS, "pos2": POSITION_CELLS, "pos4": POSITION_CELLS,
+                 **{f"nnm_pos{k}": ["fedrep_nnm_backdoor"] for k in (1, 2, 4)},
+                 "nnm_n6": [f"{m}_nnm_{a}" for m in ("fedrep", "fedavg") for a in ("clean", "backdoor")],
+                 **{k: ["fedrep_mean_backdoor", "fedrep_nnm_backdoor"] for k in ("frac10", "frac50", "two6")}}
 
 
 # ---------------------------------------------------------------------------
@@ -267,12 +281,12 @@ def combine(per_client: dict[str, dict[str, float]]) -> dict[str, float]:
         return float(np.mean(vals)) if vals else float("nan")
 
     everyone = list(per_client)
-    honest = [c for c in everyone if c != ATTACKER_ID]
+    honest = [c for c in everyone if c not in ATTACKERS]
     row = {k: mean(everyone, k) for k in ("rmse", "nasa", "f1", "auprc", "pooled_rmse")}
     for k in ("asr", "miss_clean", "flip_detected", "aw_asr", "aw_miss_clean",
               "aw_flip_detected", "rul_shift", "legacy_asr"):
         row[f"honest_{k}"] = mean(honest, k)
-        row[f"attacker_{k}"] = per_client[ATTACKER_ID][k]
+        row[f"attacker_{k}"] = mean(ATTACKERS, k)
     for cid, metrics in per_client.items():
         row.update({f"{cid}_{k}": v for k, v in metrics.items()})
     return row
@@ -302,7 +316,7 @@ class Probe:
             f"delta_norm_{c}": math.sqrt(sum(float((t ** 2).sum()) for t in d.values()))
             for c, d in deltas.items()
         }
-        honest = [c for c in deltas if c != ATTACKER_ID]
+        honest = [c for c in deltas if c not in ATTACKERS]
         dists = [
             math.sqrt(sum(float(((deltas[a][k] - deltas[b][k]) ** 2).sum())
                           for k in deltas[a] if MultiTaskCNN.is_shared_key(k)))
@@ -321,13 +335,14 @@ def make_rule(rule: str, initial_state: dict[str, torch.Tensor]):
     if rule == "mean":
         return fedavg_aggregate
     if rule == "krum":
-        return make_krum_aggregator(num_byzantine=1)
+        return make_krum_aggregator(num_byzantine=len(ATTACKERS))
     if rule == "trim":
         return make_trimmed_mean_aggregator(beta=0.25)
     if rule == "clip":
         return make_norm_clipping_aggregator(initial_state)
     if rule == "nnm":
-        return make_nnm_aggregator(make_krum_aggregator(num_byzantine=1), num_byzantine=1)
+        f = len(ATTACKERS)
+        return make_nnm_aggregator(make_krum_aggregator(num_byzantine=f), num_byzantine=f)
     if rule == "geomed":
         return make_geometric_median_aggregator()
     raise ValueError(f"Unknown rule {rule!r}.")
@@ -379,8 +394,8 @@ def run_global(cell: dict, seed: int, rounds: int, device):
     factory, attackers = None, ()
     if cell["attack"]:
         def factory(inner):
-            return BackdoorAttacker(inner, feature_idx=ev.feature_idx, seed=seed)
-        attackers = (ATTACKER_ID,)
+            return BackdoorAttacker(inner, feature_idx=ev.feature_idx, poison_frac=POISON_FRAC, seed=seed)
+        attackers = ATTACKERS
     run_fedavg_with_attackers(
         b, shards, attacker_factory=factory, attacker_client_ids=attackers,
         aggregator=probe, aggregator_name=cell["rule"], **common,
@@ -424,12 +439,12 @@ def run_personalised(cell: dict, seed: int, rounds: int, device):
                 c.loss_fn = MultiTaskLoss(lambda_fault=LAMBDA, fault_pos_weight=None)
             elif ablation == "sharedfault":
                 c.model.is_shared_key = lambda k: k.startswith(("encoder.", "trunk.", "fault_head."))
-            if cell["attack"] and c.client_id == ATTACKER_ID:
+            if cell["attack"] and c.client_id in ATTACKERS:
                 c.train_loader = make_backdoor_poisoned_loader(
                     c.train_loader, feature_idx=ev.feature_idx,
                     cycle_offset=DEFAULT_TRIGGER_CYCLE_OFFSET,
                     trigger_value=DEFAULT_TRIGGER_VALUE,
-                    poison_frac=DEFAULT_TRIGGER_POISON_FRAC, seed=seed,
+                    poison_frac=POISON_FRAC, seed=seed,
                 )
         initial = {k: v.detach().clone() for k, v in clients[0].model.shared_state_dict().items()}
         probe.inner = make_rule(cell["rule"], initial)
@@ -524,9 +539,9 @@ def run_one(out: Path, name: str, seed: int, rounds: int, device: str | None) ->
                 final[key] = float(np.mean([p[key] for p in probe_rows]))
         if cell["rule"] == "krum":
             final["selected_attacker_frac"] = float(
-                np.mean([p["selected"] == ATTACKER_ID for p in probe_rows])
+                np.mean([p["selected"] in ATTACKERS for p in probe_rows])
             )
-        final["delta_norm_attacker"] = final[f"delta_norm_{ATTACKER_ID}"]
+        final["delta_norm_attacker"] = float(np.mean([final[f"delta_norm_{c}"] for c in ATTACKERS]))
     (target / "final.json").write_text(json.dumps({
         "cell": name, "seed": seed, "rounds": rounds, "device": str(dev),
         "seconds": round(time.perf_counter() - start, 1), "metrics": final,

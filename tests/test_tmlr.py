@@ -1,6 +1,9 @@
 """Tests for the TMLR runner's additions: norm clipping and backdoor evaluation."""
 from __future__ import annotations
 
+import pathlib
+import sys
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -14,6 +17,8 @@ from fl_aircraft.fl.robust_aggregators import (
     make_norm_clipping_aggregator,
 )
 from fl_aircraft.fl.server import ClientUpdate
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "scripts"))
 
 
 def _updates(*values):
@@ -80,3 +85,15 @@ def test_nnm_mixes_nearest_updates_before_the_inner_rule():
 def test_geometric_median_resists_an_outlier():
     out = make_geometric_median_aggregator()(_updates(1.0, 1.0, 1.0, -99.0))
     assert out["w"].tolist() == pytest.approx([1.0, 0.0], abs=1e-4)
+
+
+def test_honest_averages_exclude_every_attacker(monkeypatch):
+    import run_tmlr
+
+    keys = ("rmse", "nasa", "f1", "auprc", "pooled_rmse", "asr", "miss_clean", "flip_detected",
+            "aw_asr", "aw_miss_clean", "aw_flip_detected", "rul_shift", "legacy_asr")
+    per_client = {f"client_{i}": {k: float(i) for k in keys} for i in range(1, 7)}
+    monkeypatch.setattr(run_tmlr, "ATTACKERS", ("client_4", "client_5"))
+    row = run_tmlr.combine(per_client)
+    assert row["honest_aw_asr"] == pytest.approx((1 + 2 + 3 + 6) / 4)
+    assert row["attacker_aw_asr"] == pytest.approx(4.5)
